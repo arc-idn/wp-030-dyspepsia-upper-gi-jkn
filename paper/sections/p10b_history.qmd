@@ -1,0 +1,20 @@
+## A.5 Revision history {.unnumbered #sec-app-history}
+
+```{r}
+#| label: tbl-history
+#| tbl-cap: "Editions of the report and what changed in each edition"
+# Formal revision history of the report. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Edition = 1:6,
+  Date = c("1 August 2026", "8 September 2026", "15 October 2026", "20 November 2026", "24 November 2026", "26 November 2026"),
+  `What changed` = c(
+    "First edition.",
+    "Reproducible edition: the source found in the project folder, the code shown, the extraction and the preparation quoted; 28 tables and 20 figures unchanged from the first edition.",
+    "Cleaning and analysis re-run from the data in the project folder (scripts shown under Code); house layout with pillar boxes and tabs; footer names the Non-Communicable Diseases Center. Corrections approved by the principal investigator on 10 October, each made in the code. (1) Secondary-diagnosis codes keep their letter K, so patients whose upper gastrointestinal code appears only in the secondary diagnoses are ranked K30, K29, K21 and so on instead of falling into Other: Other fell from 6.9% to 0.3% of the patients, functional dyspepsia (K30) rose from 59.8% to 66.6%, and K30 with K29 from 89% to 95%; the diagnostic-group rows of Table 1, the diagnostic-subgroup charts, the length of stay by group (K30 from 46,639 to 78,028 admissions; Other from 44,856 to 1,936) and the one-patient rounding of the yearly patient totals (8 of 10 years, 2024 from 12,932,779 to 12,932,778) change with it. (2) The representation index shows two decimals (for example 1.48, where 1 was shown). (3) The zero bars of 2015 and 2016 for ambulatory care sensitive admissions were investigated: the third diagnosis field is empty in those years, so the preventability flag cannot be set; the published series is unchanged and a note under the chart says so. All other estimates unchanged from edition 2.",
+    paste0("Rewritten as a paper with an abstract, eight research questions, a framework with six hypotheses, a data and a methods chapter, results by question, a discussion, data still required, answers to the questions, ", N$n_refs$text, " checked references and an appendix; all ", N$n_exh$text, " exhibits and boxes kept and no number of the tables changed; statements and labels corrected and five choices of the analysis sized (Appendix A.1); English labels. English wording revised for the reader in a language pass with Codex Luna, and every change was read against the earlier text."),
+    "Reader language: builder terms and references to builder appendices removed from the reader's text; no number changed.",
+    "English wording revised throughout under the ARC Editorial Standard (substantive prose edit). Numbers, exhibits and pages unchanged."),
+  check.names = FALSE))
+```
+
+*Note.* The numbers of tables and figures in the rows of the earlier editions are the numbers of those editions. *Source:* this study.

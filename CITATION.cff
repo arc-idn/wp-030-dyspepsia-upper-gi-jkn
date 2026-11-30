@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Dyspepsia and Upper Gastrointestinal Disease in JKN, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/30/"
+repository-code: "https://github.com/arc-idn/wp-030-dyspepsia-upper-gi-jkn"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Dyspepsia comprises upper abdominal symptoms with no structural cause in most patients, while peptic ulcer disease and bleeding from the stomach or duodenum are less common and more dangerous (Ford et al., 2020; Lanas & Chan, 2017; Stanley & Laine, 2019). The national health insurance scheme, Jaminan Kesehatan Nasional (JKN), pays for primary care and hospital services (Agustina et al., 2019). Little is known from JKN claims about how many patients with dyspepsia and other upper gastrointestinal disease the scheme serves, who the patients are, where the patients receive care, how many admissions primary care could prevent, how often endoscopy is recorded, how severe the bleeding is, what the care costs and whether access is equal. The analysis described the patients served by JKN from 2015 to 2024 and addressed eight questions on patient numbers and characteristics, care, admissions primary care could prevent, endoscopy, disease severity, cost and equity."
+keywords:
+  - "JKN Services"
+  - "endoscopy"
+  - "Choosing Wisely"
+  - "ACSC"
+  - "NSAID"
+  - "upper GI bleed"
+  - "JKN claims"
+  - "equity"
+  - "case fatality"
+preferred-citation:
+  type: report
+  title: "Dyspepsia and Upper Gastrointestinal Disease in JKN, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "30"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/30/"
+  license: CC-BY-4.0

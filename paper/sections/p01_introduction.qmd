@@ -1,0 +1,45 @@
+# Introduction {#sec-intro}
+
+## Dyspepsia and upper gastrointestinal disease {#sec-intro-disease}
+
+Dyspepsia comprises symptoms in the gastroduodenal region with no structural explanation in most patients [@ford2020]. A pooled analysis of `r N$ford_studies$text` population studies of adults found uninvestigated dyspepsia in `r N$ford_prev$text` of adults. The pooled analysis found higher prevalence in women (odds ratio `r N$ford_or_f$text`) and users of non-steroidal anti-inflammatory drugs (odds ratio `r N$ford_or_n$text`) [@ford2015]. Functional dyspepsia, the form without a structural cause, is defined by postprandial fullness, early satiation, epigastric pain or epigastric burning that remain unexplained after routine clinical evaluation [@stanghellini2016]. About `r N$ford_fd_share$text` of patients with dyspepsia have functional dyspepsia, and functional dyspepsia affects up to `r N$ford_fd_gen$text` of otherwise healthy people in the general population [@ford2020]. Functional dyspepsia is common and lowers quality of life. An Asian consensus report of 2025 gives recommendations for Asian populations [@mahadeva2026].
+
+Peptic ulcer disease and bleeding from the stomach or duodenum are among the most serious forms of upper gastrointestinal disease. Peptic ulcer disease has become less common as *Helicobacter pylori* infection declines and strong acid-suppressing drugs are widely used. Yet peptic ulcer disease has become harder to manage because of antibiotic resistance and use of anti-thrombotic drugs in an ageing population [@lanas2017]. Upper gastrointestinal bleeding is a common medical emergency with a reported mortality of `r N$stanley_mort$text` [@stanley2019]. In a United States study, in-hospital mortality from non-variceal bleeding fell from `r N$abou_1989$text` in 1989 to `r N$abou_2009$text` in 2009, while the share of admitted patients who had an endoscopy in hospital rose from `r N$abou_endo89$text` to `r N$abou_endo09$text` [@abougergi2015].
+
+Guidelines describe a stepwise approach to dyspepsia. For patients younger than 60 years, a joint guideline of the American and Canadian colleges of gastroenterology suggests a non-invasive test for *Helicobacter pylori*, with treatment if the test is positive, followed by a trial of a proton pump inhibitor. The guideline suggests endoscopy for patients aged 60 years or older to exclude organic disease [@moayyedi2017]. A review of functional dyspepsia likewise restricts endoscopy to patients aged 55 years or older and to patients with concerning features such as weight loss or vomiting [@ford2020]. Indonesia's national consensus report of 2022 describes dyspepsia as a major challenge in upper gastrointestinal disease and reports generally low *Helicobacter pylori* prevalence [@syam2023]. A study of `r N$syam_n$text` patients with dyspeptic symptoms on five large islands of Indonesia found the infection in `r N$syam_hp$text` of the patients [@syam2015].
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), is Indonesia's route to universal health coverage and pays for primary care and hospital services [@agustina2019]. BPJS Kesehatan, the JKN administrator, releases claims from a member sample for research [@fatimah2025]. Hospital claims record each admission and outpatient visit, including diagnosis, length of stay, INA-CBG package (the payment group) and amount paid. Primary-care claims record each contact. The membership file records each member's segment, residence and registered facility.
+
+Claims record contacts with services that file claims, but omit endoscopy findings, *Helicobacter pylori* test results, dispensed acid-suppressing and anti-inflammatory drugs, symptoms or symptom severity. People who treat symptoms without a visit or are not enrolled do not appear. Claims therefore describe patients served by JKN, not dyspepsia in the population. The number of patients served is a lower bound for the number of people with symptoms.
+
+Little is known from JKN claims about the number and profile of patients with dyspepsia and other upper gastrointestinal disease served, where patients receive care, how much hospital care primary care could prevent, how often endoscopy is recorded, bleeding severity, care costs or equal access across membership segments. In a national survey of Indonesian adults, `r N$alag_prev$text` reported a doctor-diagnosed stomach or other digestive disease [@alaghbari2026]. The survey figure covers a broader group of diseases in the community and does not count the study's patients.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first describes the number of patients served and how the number changed. The second describes patient characteristics and where patients live and are registered, and the third describes where patients receive care. The fourth examines the share of hospital admissions primary care could prevent, and the fifth examines endoscopy use. The sixth describes serious disease, deaths and other diseases among patients. The seventh describes spending, and the eighth examines whether patients and endoscopy are distributed equally across membership segments. @sec-framework states what each question should show in claims and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the evidence used for each"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with dyspepsia or another upper gastrointestinal disease does JKN serve each year, and has the number changed from 2015 to 2024?",
+    "Who are the patients by diagnosis, age, sex, membership segment, ward class and island, and where do the patients live and where are the patients registered for care?",
+    "Where is the care delivered: in primary care, in hospital outpatient clinics or in admissions, for how long, and after which referral?",
+    "What share of the hospital admissions could primary care prevent, and how many patients return to care over the years?",
+    "How often is upper gastrointestinal endoscopy recorded, and does the recorded use follow the alarm features of the patients?",
+    "How serious is the disease in the claims: ulcer complications, bleeding, deaths in hospital, the link with anti-inflammatory drugs and the other diseases of the patients?",
+    "What do the claims cost JKN, on which services and packages, and how concentrated is the spending?",
+    "Are the patients and, above all, the endoscopy spread equally across membership segments and provinces?"),
+  `Evidence in Chapter 5` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* Upper gastrointestinal disease means the codes K21 (gastro-oesophageal reflux disease), K25 to K28 (peptic ulcer disease), K29 (gastritis and duodenitis), K30 (functional dyspepsia), K31 (other disorders of the stomach and duodenum) and K92 (upper gastrointestinal bleeding) of the tenth revision of the International Classification of Diseases (ICD-10) [@whoicd10]. *Source:* this study.
+
+The estimates describe patients and contacts in the regular sample, weighted to the national projection of JKN members, unless the text names a sample count. The paper does not estimate the incidence or prevalence of dyspepsia in Indonesia.

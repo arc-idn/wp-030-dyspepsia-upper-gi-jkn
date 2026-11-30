@@ -1,0 +1,739 @@
+# Results {#sec-results}
+
+## RQ1: How many patients does JKN serve, and has the number changed? {#sec-rq1}
+
+### The patients counted {#sec-rq1-cohort}
+
+**The cohort holds `r N$n_pat$text` patients in the sample, most seen only in primary care.** Of the `r N$n_members$text` sample members, `r N$n_anyfkrtl$text` had at least one hospital claim, and `r N$n_hosp_pts$text` of the members with a hospital claim had a claim with an upper gastrointestinal code. A further `r N$n_fktp_only$text` patients had a code only in primary care, bringing the ten-year cohort to `r N$n_pat$text` patients and the weighted count to `r N$wt_pat$text` (@tbl-cohort). A bleeding code (K92) was recorded for `r N$n_ugib$text` patients, a peptic ulcer code for `r N$n_pud$text` and an upper gastrointestinal endoscopy for `r N$n_egd$text`.
+
+```{r}
+#| label: tbl-cohort
+#| tbl-cap: "Selection of the cohort, from the members of the sample to the patients. Unit: patients in the sample"
+# Table F.0: cohort flow from the members of the sample to the analytic cohort. Reads A$cohort_flow; adds sheet F0_cohort_flow to outputs/dyspepsia_upper_gi_tables_EN.xlsx.
+cf <- A$cohort_flow
+flow <- data.frame(
+  step = c("Regular-sample members (denominator)", "Have >=1 FKRTL claim (any)", "FKRTL upper-GI patients (K21/25-31/92)", "  of whom ever upper-GI bleed (K92)",
+           "  of whom peptic ulcer disease (K25-28)", "  of whom endoscoped (EGD)", "FKTP upper-GI patients (FKP15)", "Analytic cohort (upper-GI, FKTP+FKRTL)"),
+  n = c(cf$member_cohort, cf$any_fkrtl_claim, cf$ugi_dx_pts, cf$ugib_pts, cf$pud_pts, cf$egd_pts, cf$fktp_ugi_pts, cf$analytic_cohort))
+disp <- data.frame(`Cohort step` = c("Members of the regular sample", "Members with a hospital claim", "Patients with an upper gastrointestinal code in a hospital claim",
+                                     "Of these, patients with a bleeding code (K92)", "Of these, patients with a peptic ulcer code (K25 to K28)", "Of these, patients with an endoscopy",
+                                     "Patients with an upper gastrointestinal code in a primary-care claim", "Patients in the cohort (the union of the two groups)"),
+                   `Count (sample)` = flow$n, check.names = FALSE)
+gtab(disp, "F0_cohort_flow", raw = flow)
+```
+
+*Note.* The steps are not a funnel: the patients with a code in primary care and the patients with a code in hospital overlap, and the cohort is the union of the two groups. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Patients served each year {#sec-rq1-trend}
+
+**The weighted number of patients served rose from `r N$y15$text` in 2015 to `r N$y24$text` in 2024, and the rate per 100,000 members rose from `r N$rate15$text` to `r N$rate24$text`, with a fall in 2020 and 2021.** National scheme membership rose from `r N$djsn15$text` million to `r N$djsn24$text` million over the ten years, an increase of `r N$mem_rise$text`, while the weighted number of patients rose by `r N$pat_rise$text`, so the served rate also rose (@fig-rate, @fig-total). The weighted number of patients served fell from `r N$y19$text` in 2019 to `r N$y20$text` in 2020 and `r N$y21$text` in 2021, then reached `r N$y22$text` in 2022 and the series peak in 2024. Sample counts rose from `r N$raw15$text` to `r N$raw24$text` patients. The fall coincided with the pandemic, but claims do not show the cause. Patients with a first contact in the year numbered `r N$new16$text` of the `r N$y16$text` patients served in 2016 and `r N$new24$text` of the `r N$y24$text` patients served in 2024, so patients served in a year include patients known from earlier years and patients new to the sample.
+
+```{r}
+#| label: fig-rate
+#| fig-cap: "**The rate of patients served per 100,000 members rose from 2015 to 2024, with a dip in 2020 and 2021.** Weighted patients with an upper gastrointestinal code served per 100,000 members of the national scheme in each year, each patient counted once a year. Unit: patients per 100,000 members. The shaded band marks 2020 and 2021. The rate measures care recorded in JKN and is not the prevalence of disease. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; members from the totals of the national social security council."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure A.1: served upper-GI prevalence per 100,000 JKN members by year, patients counted once per year. Reads A$prev_year_total; adds sheet A1_served_prev_per100k to the workbook.
+pv <- A$prev_year_total |> mutate(rate = per100k(wt_pts, yr))
+addXL("A1_served_prev_per100k", pv)
+ggplot(pv, aes(yr, rate)) +
+  geom_line(color = NAVY, linewidth = 1) + geom_point(color = NAVY, size = 2.4) +
+  geom_text(aes(label = fmt(rate)), vjust = -0.9, size = 3, color = NAVY, fontface = "bold") +
+  annotate("rect", xmin = 2019.6, xmax = 2021.4, ymin = -Inf, ymax = Inf, alpha = .07, fill = RED) +
+  yrx() + scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .12))) +
+  labs(x = NULL, y = "Patients per 100,000 members") + th()
+```
+
+```{r}
+#| label: fig-total
+#| fig-cap: "**The weighted number of patients served rose over the ten years, with a fall in 2020 and 2021.** Weighted patients served in each year, with the number above each bar. Unit: weighted patients per year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure A.1b: weighted number of upper-GI patients per year. Reads A$prev_year_total.
+pv2 <- A$prev_year_total
+ggplot(pv2, aes(yr, wt_pts)) + geom_col(fill = BLUE, width = .66) +
+  geom_text(aes(label = fmt(wt_pts)), vjust = -0.5, size = 2.7, color = NAVY) +
+  yrx() + scale_y_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .12))) +
+  labs(x = NULL, y = "Patients (weighted)") + th()
+```
+
+**The stable cohort shows the same fall in 2020 and 2021 as the whole series, and cannot test accrual in the other years.** The stable cohort comprises `r N$stable_n$text` patients in the sample first seen in 2015 or 2016 and seen again from 2023. Weighted counts were `r N$stab19$text` in 2019, `r N$stab21$text` in 2021 and `r N$stab22$text` in 2022 (@fig-stable). Selecting patients with contacts at both ends of the period makes the series high in 2015, 2016, 2023 and 2024 by construction, so the series cannot separate accrual from a real change in the first and last years.
+
+```{r}
+#| label: fig-stable
+#| fig-cap: "**The stable cohort shows the same fall in 2020 and 2021 as the whole series.** Weighted patients of the stable cohort (first seen in 2015 or 2016 and seen again from 2023) served in each year, per 100,000 members of the national scheme. Unit: patients per 100,000 members. The cohort is chosen on contact at both ends of the period, so the first and last years are high by construction. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure A.1c: the stable cohort (seen by 2016 and again from 2023) per 100,000 members, to look at accrual. Reads A$stable_prev.
+stab <- A$stable_prev |> mutate(rate = per100k(wt_pts, yr))
+addXL("A2_stable_cohort", stab)
+ggplot(stab, aes(yr, rate)) + geom_line(color = PURPLE, linewidth = 1) + geom_point(color = PURPLE, size = 2.2) +
+  yrx() + scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .12))) +
+  labs(x = NULL, y = "Patients per 100,000 members") + th()
+```
+
+## RQ2: Who are the patients, where do the patients live and where are the patients registered? {#sec-rq2}
+
+### The diagnoses of the patients {#sec-rq2-dx}
+
+**Functional dyspepsia (K30) is the diagnostic group of `r N$g_k30$text` of the weighted patients and gastritis and duodenitis (K29) of `r N$g_k29$text`, so both groups hold `r N$g_k3029$text`.** The shares are `r N$g_k21$text` for reflux disease (K21), `r N$g_pud$text` for peptic ulcer disease, `r N$g_ugib$text` for upper gastrointestinal bleeding and `r N$g_oth$text` for other disorders (@fig-groups). Each patient's highest-priority code determines the diagnostic group in the order K30, K29, K21, ulcer, bleeding, other, so the groups of severe disease understate severe disease. A bleeding code appears in claims for `r N$n_ugib$text` patients and a peptic ulcer code in claims for `r N$n_pud$text` patients, against `r N$g_ugib_raw$text` and `r N$g_pud_raw$text` patients in the respective diagnostic groups.
+
+```{r}
+#| label: fig-groups
+#| fig-cap: "**Functional dyspepsia and gastritis are the diagnostic groups of nearly all patients.** Weighted patients by diagnostic group, with the share of all patients beside each bar. Unit: weighted patients. Each patient is in the group of highest priority among the codes of the claims (K30, K29, K21, ulcer, bleeding, other). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.3
+# Figure A.2: patients by diagnostic subgroup (K30, K29, K21, ulcer, bleed, other). Reads A$strata_patient; adds sheet A3_diagnostic_subgroups to the workbook.
+sp <- A$strata_patient |> mutate(grp = fct_reorder(grp, weighted))
+addXL("A3_diagnostic_subgroups", sp)
+sp$grp <- dl(sp$grp)
+ggplot(sp, aes(weighted, grp, fill = grp)) + geom_col(width = .72, show.legend = FALSE) +
+  geom_text(aes(label = paste0(fmt(weighted), " (", pct_w, "%)")), hjust = -0.03, size = 3, color = NAVY) +
+  scale_fill_manual(values = setNames(COLS7, levels(sp$grp))) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .34))) +
+  labs(x = "Patients (weighted)", y = NULL) + th()
+```
+
+### Age, sex and the other characteristics {#sec-rq2-profile}
+
+**The patients are adults of working age and women: women are `r N$t1_fem$text` of the weighted patients against `r N$t1_fem_gp$text` of the members, and `r N$t1_adult$text` of the patients are aged 15 to 59 years.** Children aged 0 to 14 years account for `r N$t1_u15$text` of patients against `r N$t1_u15_gp$text` of members, while people aged 60 years or older account for `r N$t1_o60$text` of patients against `r N$t1_o60_gp$text` of members (@tbl-t1). Patients with hospital claims are older than patients with primary-care claims, with `r N$t1_o60_fkrtl$text` of hospital-claim patients aged 60 years or older against `r N$t1_o60_fktp$text` of primary-care patients. Hospital-claim patients are more often in the functional dyspepsia group (`r N$t1_k30_fkrtl$text` against `r N$t1_k30_fktp$text`). The age and sex profile spans the adult ages (@fig-pyramid, @tbl-age), while @sec-rq8 covers the patients' membership segments.
+
+```{r}
+#| label: tbl-t1
+#| tbl-cap: "Characteristics of the patients, in primary care, in hospital and overall, against the members of JKN. Unit: per cent of the weighted patients (column per cent)"
+# Table 1: characteristics of upper-GI patients (FKTP, FKRTL, overall) against the general JKN population. Reads A$table1, A$table1_n; adds sheet Table1_characteristics to the workbook.
+t1 <- A$table1; t1n <- A$table1_n
+t1d <- t1 |> mutate(char = dl(as.character(char)), level = dl(as.character(level)))
+gtab(t1d, "Table1_characteristics", dec1 = c("FKTP", "FKRTL", "Overall", "GeneralPop"), group = "char", raw = t1,
+     labels = c(level = "Characteristic", FKTP = "Primary care", FKRTL = "Hospital", Overall = "All patients", GeneralPop = "All members"))
+```
+
+*Note.* Weighted counts by column are `r N$t1n_fktp$text` for primary care, `r N$t1n_fkrtl$text` for hospital, `r N$t1n_all$text` for all patients and `r N$t1n_gp$text` for all members. Patients with claims at both levels appear in the first two columns. Diagnostic groups are shown only for patients. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-pyramid
+#| fig-cap: "**The patients are spread over the adult ages, with more women than men at every age.** Weighted patients by age group and sex at the first contact. Unit: weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure A.3: age-sex pyramid of weighted patients. Reads A$pt (one row per patient); adds sheet A4_age_sex to the workbook.
+asx <- pt |> filter(!is.na(age_kat), sex_lab %in% c("Laki-laki", "Perempuan", "Male", "Female")) |>
+  count(age_kat, sex_lab, wt = w, name = "wt")
+addXL("A4_age_sex", asx)
+asx <- asx |> mutate(wt2 = ifelse(grepl("^L|^Male", sex_lab), -wt, wt))
+ggplot(asx, aes(wt2, age_kat, fill = sex_lab)) + geom_col(width = .7) +
+  scale_fill_manual(values = setNames(c(BLUE, RED), c("Male", "Female")), name = NULL) +
+  scale_x_continuous(labels = function(x) fmt(abs(x))) +
+  labs(x = "Patients (weighted)", y = "Age group (years)") + th()
+```
+
+```{r}
+#| label: tbl-age
+#| tbl-cap: "Age distribution of the patients. Unit: patients, in the sample and weighted"
+# Table A.4: age distribution, raw and weighted counts. Reads A$age_dist; adds sheet A4_age_dist to the workbook.
+ad <- A$age_dist |> select(age_kat, raw_pts, wt_pts, pct)
+gtab(ad, "A4_age_dist", dec1 = "pct", labels = c(age_kat = "Age group (years)", raw_pts = "Patients (sample)", wt_pts = "Patients (weighted)", pct = "Per cent of patients"))
+```
+
+*Note.* The table uses age in the year of first contact and excludes patients without a birth date. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Where the patients live {#sec-rq2-geo}
+
+**Java holds `r N$isl_java$text` of the weighted patients against `r N$isl_java_gp$text` of the members, and Java's three largest provinces hold `r N$prov_java3$text` of the patients.** Sumatra accounts for `r N$isl_sum$text` of patients, Sulawesi `r N$isl_sul$text`, Kalimantan `r N$isl_kal$text`, Bali and Nusa Tenggara `r N$isl_bali$text`, and Maluku and Papua `r N$isl_mal$text` (@tbl-island, @fig-island). West Java, Central Java and East Java are the three provinces with the most patients (@tbl-prov), while the province is unknown for `r N$prov_na$text` of the weighted patients.
+
+```{r}
+#| label: tbl-island
+#| tbl-cap: "Patients by island of residence. Unit: patients, in the sample and weighted"
+# Table A.5: patients by island. Reads A$geo_island; adds sheet A5_geo_island to the workbook.
+gi <- A$geo_island |> mutate(island = fct_reorder(island, wt_pts))
+gtab(A$geo_island |> mutate(island = dl(island)), "A5_geo_island", dec1 = "pct", raw = A$geo_island,
+     labels = c(island = "Island", wt_pts = "Patients (weighted)", raw_pts = "Patients (sample)", pct = "Per cent of patients"))
+```
+
+*Note.* Percentages exclude patients without a province. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-island
+#| fig-cap: "**More than half of the patients live on Java.** Weighted patients by island of residence, with the share beside each bar. Unit: weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure A.5: patients by island. Reads A$geo_island.
+gi$island <- dl(gi$island)
+ggplot(gi, aes(wt_pts, island, fill = island)) + geom_col(show.legend = FALSE, width = .7) +
+  geom_text(aes(label = paste0(pct, "%")), hjust = -0.1, size = 3, color = NAVY) +
+  scale_fill_manual(values = setNames(COLS7, levels(gi$island))) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients (weighted)", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-prov
+#| tbl-cap: "The twelve provinces with the most patients. Unit: patients, in the sample and weighted"
+# Table A.6: the twelve provinces with most patients. Reads A$geo_prov; adds sheet A5_geo_prov to the workbook.
+gp <- A$geo_prov |> filter(prov_name != "Tidak diketahui", prov_name != "Unknown") |> head(12) |>
+  select(prov_name, island, raw_pts, wt_pts, pct)
+gtab(gp |> mutate(island = dl(island)), "A5_geo_prov", dec1 = "pct", raw = gp,
+     labels = c(prov_name = "Province", island = "Island", raw_pts = "Patients (sample)", wt_pts = "Patients (weighted)", pct = "Per cent of patients"))
+```
+
+*Note.* Percentages use all patients as the denominator, including patients with an unknown province. The province names follow the province lookup. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Where the patients are registered {#sec-rq2-registered}
+
+**Of the membership records of the patients, `r N$mf_prov$text` are registered with a facility in the province of residence and `r N$mf_kab$text` in the district of residence.** The share registered in the district of residence is lowest in DKI Jakarta (`r N$mf_jkt$text`), where a facility may lie in a neighbouring district; provinces coded 98 and 99 show about zero, a value the claims cannot explain (@tbl-mf, @tbl-mfprov).
+
+```{r}
+#| label: tbl-mf
+#| tbl-cap: "Residence against the registered facility of the membership records of the patients. Unit: membership records of the patients"
+# Table E.1: members registered with a facility in their own province and district. Reads A$mf_geo; adds sheet E1_member_facility to the workbook.
+mf <- A$mf_geo
+mfdf <- data.frame(metric = c("Upper-GI members (geo recorded)", "% registered facility same province", "% registered facility same district"),
+  value = c(fmt(mf$tot), paste0(mf$same_prov, "%"), paste0(mf$same_kab, "%")))
+disp <- data.frame(Measure = c("Membership records of the patients with a residence and a facility", "Registered facility in the province of residence", "Registered facility in the district of residence"),
+                   Value = mfdf$value)
+gtab(disp, "E1_member_facility", raw = mfdf)
+```
+
+*Note.* Each patient has one membership record per year in the member file, so membership records outnumber patients. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-mfprov
+#| tbl-cap: "The ten provinces with the lowest share of membership records registered in the district of residence. Unit: membership records of the patients; per cent"
+# Table E.2: provinces with the lowest residence-facility match (out-of-district proxy). Reads A$mf_geo_prov; adds sheet E2_out_of_district to the workbook.
+mfp <- A$mf_geo_prov |> arrange(pct_same_kab) |> head(10)
+mfd <- mfp |> mutate(Province = ifelse(prov %in% CL$prov_lu$prov, CL$prov_lu$prov_name[match(prov, CL$prov_lu$prov)], "Not in the province lookup")) |>
+  select(Province, prov, members, pct_same_kab)
+gtab(mfd, "E2_out_of_district", dec1 = "pct_same_kab", raw = mfp,
+     labels = c(prov = "Province code", members = "Membership records", pct_same_kab = "Registered in the district of residence (%)"))
+```
+
+*Note.* The table shows only provinces with at least 50 membership records. Province codes 98 and 99 are not in the province lookup of the analysis, and the lookup assigns code 98 to Papua Pegunungan. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ3: Where is the care delivered? {#sec-rq3}
+
+### Primary care and hospital {#sec-rq3-levels}
+
+**Most patients were seen only in primary care: `r N$cov_fktp$text` of the weighted patients had primary-care claims only, `r N$cov_fkrtl$text` hospital claims only and `r N$cov_both$text` claims at both levels.** Among the weighted primary-care claims with an upper gastrointestinal code, `r N$fktp_k30$text` were for functional dyspepsia and `r N$fktp_k29$text` for gastritis (@fig-coverage, @tbl-coverage, @tbl-fktpdx). Weighted primary-care claims rose from `r N$fktp15$text` in 2015 to `r N$fktp24$text` in 2024.
+
+```{r}
+#| label: tbl-coverage
+#| tbl-cap: "Patients by the level of care at which the patients were seen. Unit: patients, in the sample and weighted"
+# Table B.1: patients seen only in primary care, only in hospital, or at both levels. Reads A$coverage; adds sheet B1_coverage to the workbook.
+cov <- A$coverage |> mutate(grpc = fct_reorder(grpc, wt))
+cvx <- A$coverage |> select(grpc, raw, wt, pct)
+gtab(cvx |> mutate(grpc = dl(grpc)), "B1_coverage", dec1 = "pct", raw = cvx,
+     labels = c(grpc = "Level of care", raw = "Patients (sample)", wt = "Patients (weighted)", pct = "Per cent of patients"))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-coverage
+#| fig-cap: "**Most patients were seen only in primary care.** Weighted patients by the level of care, with the share beside each bar. Unit: weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure B.1: patients seen only in primary care, only in hospital, or both. Reads A$coverage.
+cov$grpc <- dl(cov$grpc)
+ggplot(cov, aes(wt, grpc, fill = grpc)) + geom_col(show.legend = FALSE, width = .66) +
+  geom_text(aes(label = paste0(pct, "%")), hjust = -0.1, size = 3, color = NAVY) +
+  scale_fill_manual(values = COLS7[1:nrow(cov)]) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients (weighted)", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-fktpdx
+#| tbl-cap: "Upper gastrointestinal diagnoses recorded in primary care. Unit: primary-care claims, in the sample and weighted"
+# Table B.2: upper-GI diagnoses recorded at primary care (FKTP). Reads A$fktp_dx; adds sheet B2_fktp_dx to the workbook.
+fd <- A$fktp_dx |> filter(!is.na(grp)) |> select(grp, raw, wt) |> arrange(desc(wt))
+gtab(fd |> mutate(grp = dl(grp)), "B2_fktp_dx", raw = fd, labels = c(grp = "Diagnostic group", raw = "Claims (sample)", wt = "Claims (weighted)"))
+```
+
+*Note.* The claim's own code determines the group, using the priority order in @sec-rq2-dx. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Hospital outpatient care and admissions {#sec-rq3-setting}
+
+**Outpatient visits are `r N$set_out$text` of the weighted hospital claims and admissions are `r N$set_inp$text`.** Median admission stays were `r N$los_med_k30$text` days for functional dyspepsia, `r N$los_med_pud$text` days for peptic ulcer disease and `r N$los_med_ugib$text` days for bleeding, while mean stays were `r N$los_mean_ugib$text` days for bleeding against `r N$los_mean_k30$text` days for functional dyspepsia (@tbl-setting, @fig-setting, @tbl-los-group). Class A hospitals had the longest stay, with a median of `r N$los_med_a$text` days against `r N$los_med_c$text` days in class C (@tbl-los-class). Private facilities filed `r N$own_priv$text` of the hospital claims against `r N$own_pub$text` filed by public facilities (@tbl-owner). The share of hospital claims beginning in an emergency department was `r N$igd19$text` in 2019 and `r N$igd24$text` in 2024 (@tbl-igd).
+
+```{r}
+#| label: tbl-setting
+#| tbl-cap: "Hospital claims by setting. Unit: hospital claims, in the sample and weighted"
+# Table C.1: outpatient against inpatient hospital claims. Reads A$setting_split; adds sheet C1_setting to the workbook.
+ss <- A$setting_split |> mutate(setting = fct_reorder(setting, wt))
+gtab(A$setting_split |> mutate(setting = dl(setting)), "C1_setting", raw = A$setting_split, labels = c(setting = "Setting", raw = "Claims (sample)", wt = "Claims (weighted)"))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-setting
+#| fig-cap: "**Hospital outpatient claims far outnumber admissions.** Weighted hospital claims by setting. Unit: weighted hospital claims. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure C.1: outpatient against inpatient hospital visits. Reads A$setting_split.
+ss$setting <- dl(ss$setting)
+ggplot(ss, aes(wt, setting, fill = setting)) + geom_col(show.legend = FALSE, width = .6) +
+  geom_text(aes(label = fmt(wt)), hjust = -0.05, size = 3, color = NAVY) +
+  scale_fill_manual(values = c(BLUE, NAVY)) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .16))) +
+  labs(x = "Hospital claims (weighted)", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-los-group
+#| tbl-cap: "Length of stay of the admissions by diagnostic group. Unit: inpatient episodes in the sample; days"
+# Table C.2a: inpatient length of stay by diagnostic group. Reads A$los; adds sheet C2_los_group to the workbook.
+sl <- A$los |> filter(!is.na(grp), n_inp >= 20) |> select(grp, n_inp, mean_los, median_los, q1, q3)
+gtab(sl |> mutate(grp = dl(grp)), "C2_los_group", dec1 = "mean_los", raw = sl,
+     labels = c(grp = "Diagnostic group", n_inp = "Episodes (sample)", mean_los = "Mean stay (days)", median_los = "Median stay (days)", q1 = "First quartile (days)", q3 = "Third quartile (days)"))
+```
+
+*Note.* The table shows groups with at least 20 episodes and excludes stays longer than 365 days and negative stays. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-los-class
+#| tbl-cap: "Length of stay of the admissions by class of hospital. Unit: inpatient episodes in the sample; days"
+# Table C.2b: inpatient length of stay by hospital class. Reads A$los_class; adds sheet C2_los_class to the workbook.
+lc <- A$los_class |> filter(n_inp >= 20)
+gtab(lc |> mutate(kelas_rs = dl(kelas_rs)), "C2_los_class", dec1 = "mean_los", raw = lc,
+     labels = c(kelas_rs = "Hospital class", n_inp = "Episodes (sample)", mean_los = "Mean stay (days)", median_los = "Median stay (days)"))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-owner
+#| tbl-cap: "Hospital claims by ownership of the facility. Unit: hospital claims, in the sample and weighted"
+# Table C.3a: public against private facility. Reads A$ownership; adds sheet C3_ownership to the workbook.
+gtab(A$ownership |> mutate(owner = dl(owner)), "C3_ownership", raw = A$ownership, labels = c(owner = "Ownership", raw = "Claims (sample)", wt = "Claims (weighted)"))
+```
+
+*Note.* The "Other" group includes claims from facilities without a public or private ownership code. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-igd
+#| tbl-cap: "Share of the hospital claims that began in an emergency department, by year. Unit: hospital claims in the sample; per cent"
+# Table C.3b: share of visits via the emergency department per year (2019 onward). Reads A$emergency_year; adds sheet C4_emergency to the workbook.
+ey <- A$emergency_year |> filter(yr >= 2019) |> select(yr, raw_igd, tot_fkrtl, pct_igd)
+gtab(ey |> mutate(yr = as.character(yr)), "C4_emergency", dec1 = "pct_igd", raw = ey,
+     labels = c(yr = "Year", raw_igd = "Emergency department claims", tot_fkrtl = "All hospital claims", pct_igd = "Per cent via the emergency department"))
+```
+
+*Note.* The table covers 2019 onward. The emergency department clinic code identifies claims beginning in an emergency department. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Referral {#sec-rq3-referral}
+
+**The share of hospital claims with a recorded referral from primary care rose from `r N$ref18$text` in 2018 to `r N$ref20$text` in 2020 and was `r N$ref24$text` in 2024.** The referral number is empty in all claims of 2015 and 2016 and most claims of 2017, so the share cannot be read before 2018; after 2018, the share is a lower bound of referrals (@fig-refrate, @sec-data-checks). Of hospital claims with a recorded referrer, `r N$refr_pusk$text` came from a health centre (Puskesmas), `r N$refr_klin$text` from a primary clinic, `r N$refr_hosp$text` from another hospital and `r N$refr_gp$text` from a general practitioner (@tbl-referrer). Of claims with a recorded referral, `r N$refgeo_same$text` stayed in the referrer's district, `r N$refgeo_cross$text` crossed a district boundary within the province and `r N$refgeo_prov$text` crossed a province boundary (@tbl-refgeo).
+
+```{r}
+#| label: fig-refrate
+#| fig-cap: "**The share of hospital claims with a recorded referral from primary care rose from 2018 to 2019 and varied in a narrow range afterwards.** Share of the hospital claims of the patients that carry a referral number, 2018 to 2023. Unit: per cent of hospital claims in the sample. The referral number is recorded from 2018 and the share is a lower bound. Source: BPJS Kesehatan Sample Data, regular sample, 2018-2023."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure D.0: share of hospital claims carrying a primary-care referral (FKP02), 2018-2023. Reads A$referral_rate_year; adds sheet D1_referral_rate to the workbook.
+rr <- A$referral_rate_year |> filter(yr >= 2018, yr <= 2023)
+addXL("D1_referral_rate", A$referral_rate_year)
+ggplot(rr, aes(yr, pct_via_fktp)) + geom_col(fill = TEAL, width = .62) +
+  geom_text(aes(label = paste0(pct_via_fktp, "%")), vjust = -0.5, size = 3, color = NAVY) +
+  scale_x_continuous(breaks = 2018:2023, labels = function(x) paste0("'", substr(x, 3, 4))) +
+  scale_y_continuous(limits = c(0, 100), expand = expansion(mult = c(0, .1))) +
+  labs(x = NULL, y = "Per cent with a referral number") + th()
+```
+
+```{r}
+#| label: tbl-referrer
+#| tbl-cap: "Type of the referring facility. Unit: hospital claims with a recorded referrer, in the sample"
+# Table D.1a: type of referring facility. Reads A$referrer_type; adds sheet D2_referrer to the workbook.
+rt <- A$referrer_type |> filter(raw >= 50) |> head(8) |> select(perujuk, raw, pct)
+gtab(rt |> mutate(perujuk = dl(perujuk)), "D2_referrer", dec1 = "pct", raw = rt, labels = c(perujuk = "Referring facility", raw = "Claims (sample)", pct = "Per cent of claims"))
+```
+
+*Note.* The table lists the first eight types with at least 50 claims. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-refgeo
+#| tbl-cap: "Geography of the referral. Unit: hospital claims with a recorded referral place, in the sample"
+# Table D.1b: geography of the referral. Reads A$referral_geo; adds sheet D3_referral_geo to the workbook.
+rg <- A$referral_geo
+rgdf <- data.frame(kategori = c("Same district", "Cross-district (same province)", "Cross-province"),
+  n = c(rg$same_kab, rg$cross_kab, rg$cross_prov),
+  pct = round(100 * c(rg$same_kab, rg$cross_kab, rg$cross_prov) / rg$tot, 1))
+gtab(rgdf |> mutate(kategori = c("Same district as the referrer", "Another district of the same province", "Another province")), "D3_referral_geo", dec1 = "pct", raw = rgdf,
+     labels = c(kategori = "Place of the hospital", n = "Claims (sample)", pct = "Per cent of claims"))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ4: What share of the hospital admissions could primary care prevent, and how many patients return? {#sec-rq4}
+
+### Admissions for ambulatory care sensitive conditions {#sec-rq4-acsc}
+
+**About `r N$acsc_pct$text` of the upper gastrointestinal admissions of the sample were admissions for dyspepsia, gastritis or reflux without bleeding or ulcer, a type of admission good primary care may make less frequent.** From 2017 to 2024, the annual share ranged from `r N$acsc_min$text` to `r N$acsc_max$text` of each year's inpatient episodes (@fig-acsc). Over ten years, the sample includes `r N$acsc_adm$text` admissions meeting the definition among `r N$inp_all$text` inpatient episodes. The sample includes `r N$acsc_pts$text` patients with at least one qualifying admission, and the weighted number of qualifying admissions was `r N$acsc_wt$text` (@tbl-acsc). The overall share of `r N$acsc_pct$text` counts zero qualifying admissions in 2015 and 2016 because the flag cannot be set in either year. The third diagnosis field is empty in every claim, so the diagnosis fields cannot establish the absence of a bleeding or ulcer code. If claims without a decidable flag are counted as having no bleeding or ulcer code, `r N$acsc_alt_1516$text` of the inpatient episodes in 2015 and 2016 would meet the definition, close to the 2017 to 2024 range, and the overall share would be `r N$acsc_alt_all$text` (Appendix A.1). The published series is retained, and the trend is interpreted from 2017.
+
+```{r}
+#| label: fig-acsc
+#| fig-cap: "**A large share of the upper gastrointestinal admissions from 2017 were admissions for dyspepsia, gastritis or reflux without bleeding or ulcer.** Share of the inpatient episodes of the patients that are admissions for ambulatory care sensitive conditions, by year. Unit: per cent of inpatient episodes in the sample. The bars for 2015 and 2016 show zero because the flag cannot be set, and the paper reads the trend from 2017. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.6
+# Figure F.1: share of upper-GI admissions that primary care could prevent (ACSC) by year. Reads A$acsc_year; adds sheet F1_acsc_year to the workbook.
+ay <- A$acsc_year |> filter(raw_all_inp > 0)
+addXL("F1_acsc_year", ay)
+ggplot(ay, aes(yr, pct_acsc_of_inp)) + geom_col(fill = AMBER, width = .62) +
+  geom_text(aes(label = paste0(pct_acsc_of_inp, "%")), vjust = -0.5, size = 3, color = NAVY, fontface = "bold") +
+  yrx() + scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .14))) +
+  labs(x = NULL, y = "Per cent of inpatient episodes") + th()
+```
+
+```{r}
+#| label: tbl-acsc
+#| tbl-cap: "Admissions for ambulatory care sensitive conditions, 2015-2024. Unit: inpatient episodes and patients"
+# Table F.1: ACSC admissions, patients and share over 2015-2024. Reads A$acsc_summary; adds sheet F1_acsc_summary to the workbook.
+asum <- A$acsc_summary
+adf <- data.frame(metric = c("ACSC admissions (sample)", "ACSC admissions (weighted)", "Patients with an ACSC admission", "Total upper-GI inpatient admissions", "% admissions that are ACSC"),
+  value = c(fmt(asum$raw_acsc_adm), fmt(asum$wt_acsc_adm), fmt(asum$n_acsc_pts), fmt(asum$n_all_inp_adm), paste0(asum$pct_acsc, "%")))
+disp <- data.frame(Measure = c("Admissions for ambulatory care sensitive conditions (sample)", "Admissions for ambulatory care sensitive conditions (weighted)",
+                               "Patients with such an admission (sample)", "All inpatient episodes of the cohort (sample)", "Share of the inpatient episodes that are such admissions"),
+                   Value = adf$value)
+gtab(disp, "F1_acsc_summary", raw = adf)
+```
+
+*Note.* The analysis rounds the share to a whole number. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### A recurrent pattern of care {#sec-rq4-chronic}
+
+**Of the patients, `r N$chronic_pct$text` had claims in two or more distinct years, and the median interval between two hospital visits of a patient was `r N$gap_med$text` days.** Of the patients, `r N$ya1$text` had claims in one year, `r N$ya2$text` in two years and `r N$ya5$text` in five or more years (@fig-chronic). The recurrent pattern is consistent with long-term acid suppression, but the claims record neither the drugs nor tests for *Helicobacter pylori*, so the recurrent pattern is a proxy for care and cannot measure drug use. Of the intervals between consecutive hospital visits, `r N$gap_90$text` were 90 days or shorter.
+
+```{r}
+#| label: fig-chronic
+#| fig-cap: "**A large share of the patients had claims in two or more distinct years.** Share of the weighted patients by the number of distinct calendar years with an upper gastrointestinal claim. Unit: per cent of weighted patients. The pattern is a proxy of long-term acid suppression, and the claims do not record the drugs. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.6
+# Figure F.3: years in which a patient was active, the acid-suppression dependence proxy. Reads A$years_active_dist, A$chronic_summary; adds sheet F3_years_active to the workbook.
+yad <- A$years_active_dist |> arrange(ya) |> mutate(ya_lab = factor(ya_lab, levels = ya_lab))
+addXL("F3_years_active", yad)
+ggplot(yad, aes(ya_lab, pct, fill = ya_lab)) + geom_col(width = .66, show.legend = FALSE) +
+  geom_text(aes(label = paste0(pct, "%")), vjust = -0.5, size = 3, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = COLS7[1:nrow(yad)]) +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .2))) +
+  labs(x = "Distinct years with an upper gastrointestinal claim", y = "Per cent of patients") + th()
+```
+
+## RQ5: How often is endoscopy recorded, and does the recorded use follow the alarm features? {#sec-rq5}
+
+**An upper gastrointestinal endoscopy is recorded for `r N$egd_pct$text` of the patients, or `r N$n_egd$text` patients in the sample, and recorded endoscopy is more common among patients with an alarm feature.** The sample recorded `r N$egd17$text` endoscopy claims in 2017 and `r N$egd24$text` in 2024 (@fig-egd). An alarm feature is recorded for `r N$alarm_pct$text` of patients. Among patients with an alarm feature, `r N$egd_alarm_pct$text` have a recorded endoscopy, against `r N$egd_noalarm_pct$text` among patients without an alarm feature. Of patients with a recorded endoscopy, `r N$egd_alarm_share$text` have an alarm feature and `r N$egd_young$text` are younger than 55 years with no alarm feature (@tbl-egd-approp). The endoscopy series starts in 2017 because the package text is a numeric code in 2015 and 2016, and an endoscopy paid inside another package is not identified, so every share is a lower bound on endoscopy received by patients.
+
+```{r}
+#| label: fig-egd
+#| fig-cap: "**Few endoscopies are recorded, and the number rose from 2017 to 2024.** Upper gastrointestinal endoscopy claims of the patients, identified from the INA-CBG package text, by year. Unit: endoscopy claims in the sample. The package text exists from 2017. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure F.2: upper-GI endoscopy volume per year (2017 onward, when the INA-CBG text exists). Reads A$egd_year; adds sheet F2_egd_year to the workbook.
+ey <- A$egd_year
+addXL("F2_egd_year", ey)
+ggplot(ey, aes(yr, raw_egd)) + geom_col(fill = TEAL, width = .62) +
+  geom_text(aes(label = fmt(raw_egd)), vjust = -0.5, size = 3, color = NAVY, fontface = "bold") +
+  scale_x_continuous(breaks = 2017:2024, labels = function(x) paste0("'", substr(x, 3, 4))) +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .14))) +
+  labs(x = NULL, y = "Endoscopy claims (sample)") + th()
+```
+
+```{r}
+#| label: tbl-egd-approp
+#| tbl-cap: "Endoscopy against the alarm features. Unit: patients in the sample"
+# Table F.2: endoscopy appropriateness (young patients without alarm features) and the share of alarm patients endoscoped. Reads A$egd_appropriate, A$egd_underuse; adds sheet F2_egd_appropriateness to the workbook.
+ap <- A$egd_appropriate; un <- A$egd_underuse
+apdf <- data.frame(
+  metric = c("Endoscopy patients (total)", "  young (<55) WITHOUT alarm features (potential over-use)", "  with >=1 alarm feature (appropriate indication)",
+             "Patients with alarm features", "  of whom endoscoped (under-use proxy)"),
+  value = c(fmt(ap$n_egd_pts), sprintf("%s (%s%%)", fmt(ap$n_young_noalarm), ap$pct_young_noalarm), sprintf("%s (%s%%)", fmt(ap$n_alarm), ap$pct_alarm),
+            fmt(un$n_alarm), sprintf("%s (%s%%)", fmt(un$n_alarm_egd), un$pct)))
+disp <- data.frame(Measure = c("Patients with a recorded endoscopy", "Of these, younger than 55 years with no alarm feature", "Of these, with at least one alarm feature",
+                               "Patients with at least one alarm feature", "Of these, patients with a recorded endoscopy"), Value = apdf$value)
+gtab(disp, "F2_egd_appropriateness", raw = apdf)
+```
+
+*Note.* The alarm features are a recorded bleeding or ulcer code, anaemia, dysphagia, weight loss and an age of 55 years or older (@sec-methods-endoscopy). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ6: How serious is the disease in the claims? {#sec-rq6}
+
+### Ulcer complications and bleeding {#sec-rq6-bleed}
+
+**Of the `r N$n_pud$text` patients with a peptic ulcer code, `r N$perf_pct$text` had a perforation code and `r N$haem_pct$text` a haemorrhage code; bleeding admissions ended in death in hospital in `r N$ugib_cfr$text` of episodes, against `r N$cfr_all$text` of all admissions of the cohort.** Case fatality of bleeding admissions was `r N$ugib_cfr15$text` in 2015, `r N$ugib_cfr17$text` in 2017, `r N$ugib_cfr20$text` in 2020 and `r N$ugib_cfr24$text` in 2024 (@fig-ugib-year). Case fatality of bleeding admissions rose with age from `r N$ugib_u45$text` below 45 years to `r N$ugib_o75$text` at 75 years or older (@fig-ugib-age). The sample contains `r N$ugib_n$text` bleeding episodes with `r N$ugib_d$text` deaths, so bleeding episodes represent `r N$ugib_adm_share$text` of the cohort's inpatient episodes and `r N$ugib_death_share$text` of deaths in hospital. Stanley and Laine report upper gastrointestinal bleeding mortality of `r N$stanley_mort$text` [@stanley2019], and the cohort's case fatality exceeds the reported range. The figures cannot be compared because claims lack information on bleeding cause or severity, any claim with a bleeding code in any diagnosis field counts as a bleeding episode, and discharge status identifies death.
+
+```{r}
+#| label: tbl-complic
+#| tbl-cap: "Complications of peptic ulcer disease. Unit: patients with a peptic ulcer code, in the sample"
+# Table F.4: peptic-ulcer patients with perforation or haemorrhage. Reads A$complications; adds sheet F4_complications to the workbook.
+cx <- A$complications
+cdf <- data.frame(
+  metric = c("Peptic ulcer disease patients (K25-28)", "  with perforation (K25-28 .1/.2/.5/.6)", "  % perforation of PUD", "  with haemorrhage (K25-28 .0/.2/.4/.6)", "  % haemorrhage of PUD"),
+  value = c(fmt(cx$n_pud), fmt(cx$n_perf), paste0(cx$pct_perf_of_pud, "%"), fmt(cx$n_haem), paste0(cx$pct_haem_of_pud, "%")))
+disp <- data.frame(Measure = c("Patients with a peptic ulcer code (K25 to K28)", "Of these, with a perforation code (fourth character 1, 2, 5 or 6)", "Per cent with a perforation code",
+                               "Of these, with a haemorrhage code (fourth character 0, 2, 4 or 6)", "Per cent with a haemorrhage code"), Value = cdf$value)
+gtab(disp, "F4_complications", raw = cdf)
+```
+
+*Note.* Codes with 2 or 6 in the fourth position mark both perforation and haemorrhage, so the counts overlap. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: fig-ugib-year
+#| fig-cap: "**The case fatality of the bleeding admissions fell from 2016 to 2017 and has varied in a narrow range since.** Deaths in hospital as a share of the inpatient episodes with a bleeding code, by year. Unit: per cent of inpatient episodes in the sample. Years with fewer than 20 episodes are left out. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure F.5a: inpatient case fatality of upper GI bleed by year. Reads A$ugib_year; adds sheet F5_ugib_year to the workbook.
+uy <- A$ugib_year |> filter(raw_adm >= 20)
+addXL("F5_ugib_year", uy)
+ggplot(uy, aes(yr, cfr)) + geom_line(color = RED, linewidth = 1) + geom_point(color = NAVY, size = 2.2) +
+  geom_text(aes(label = paste0(cfr, "%")), vjust = -0.9, size = 2.8, color = NAVY, fontface = "bold") +
+  yrx() + scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .15))) +
+  labs(x = NULL, y = "Case fatality (%)") + th()
+```
+
+```{r}
+#| label: fig-ugib-age
+#| fig-cap: "**The case fatality of the bleeding admissions rises with age.** Deaths in hospital as a share of the inpatient episodes with a bleeding code, by age group. Unit: per cent of inpatient episodes in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.0
+# Figure F.5b: bleed case fatality by age band. Reads A$ugib_cfr_age; adds sheet F5_ugib_cfr_age to the workbook.
+uca <- A$ugib_cfr_age |> mutate(age_band = factor(age_band, levels = c("<45", "45-59", "60-74", ">=75")))
+addXL("F5_ugib_cfr_age", uca)
+ggplot(uca, aes(age_band, cfr_pct, fill = age_band)) + geom_col(width = .66, show.legend = FALSE) +
+  geom_text(aes(label = paste0(cfr_pct, "%")), vjust = -0.5, size = 3.2, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = c(BLUE, AMBER, ORANGE, RED)) +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .15))) +
+  labs(x = "Age group (years)", y = "Case fatality (%)") + th()
+```
+
+### The link with anti-inflammatory drugs {#sec-rq6-nsaid}
+
+**Of the patients with a peptic ulcer code, `r N$nsaid_pct$text` also have a musculoskeletal diagnosis, a group of diseases treated with non-steroidal anti-inflammatory drugs.** Claims do not record drugs, so the share is a proxy for exposure and cannot measure use. Some ulcers have other causes, such as *Helicobacter pylori* [@lanas2017]. Counts are in @tbl-nsaid.
+
+```{r}
+#| label: tbl-nsaid
+#| tbl-cap: "Musculoskeletal diagnosis among patients with a peptic ulcer code. Unit: patients, in the sample"
+# Table F.6: peptic-ulcer patients with a musculoskeletal diagnosis (NSAID proxy). Reads A$nsaid_link, A$nsaid_link_all; adds sheet F6_nsaid_link to the workbook.
+nl <- A$nsaid_link
+ndf <- data.frame(metric = c("Peptic ulcer disease patients (K25-28)", "  with a musculoskeletal/arthritis comorbidity (M)", "  % (NSAID-exposure proxy)"),
+  value = c(fmt(nl$n_pud), fmt(nl$n_pud_msk), paste0(nl$pct_msk, "%")))
+disp <- data.frame(Measure = c("Patients with a peptic ulcer code (K25 to K28)", "Of these, with a musculoskeletal diagnosis (M05 to M19, M45 to M48, M50 to M54)", "Per cent with a musculoskeletal diagnosis"), Value = ndf$value)
+gtab(disp, "F6_nsaid_link", raw = ndf)
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Deaths and the other diseases of the patients {#sec-rq6-deaths}
+
+**A death is recorded in the membership file for `r N$mort_pct$text` of the patients, and `r N$cfr_all$text` of all admissions of the cohort ended in death in hospital.** The membership file gives a year of death for `r N$mort_n$text` patients in the sample, and deaths in hospital occurred in `r N$cfr_deaths$text` of `r N$cfr_adm$text` admissions (@tbl-mort). Both figures are lower bounds because deaths outside hospital are recorded only in the membership file, where recorded years of death run from `r N$dy_min$text` to `r N$dy_max$text`.
+
+```{r}
+#| label: tbl-mort
+#| tbl-cap: "Deaths of the patients. Unit: patients and inpatient episodes in the sample"
+# Table F.7: in-hospital deaths, death year in the member file and inpatient case fatality. Reads A$mort_overall, A$cfr_inp; adds sheet F7_mortality to the workbook.
+mo <- A$mort_overall; cfr <- A$cfr_inp
+modf <- data.frame(metric = c("Recorded deaths (PSTV18, all-cause)", "% cohort (crude)", "Overall upper-GI inpatient CFR (FKL14=3)"),
+  value = c(fmt(mo$deaths_pstv18), paste0(mo$crude_pct, "%"), paste0(cfr$cfr_pct, "%")))
+disp <- data.frame(Measure = c("Patients with a year of death in the membership file (all causes)", "Per cent of the cohort (crude)", "Case fatality of all inpatient episodes of the cohort (death at discharge)"), Value = modf$value)
+gtab(disp, "F7_mortality", raw = modf)
+```
+
+*Note.* The membership file's year-of-death field records all-cause deaths. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Hypertension (`r N$cm_ht$text`) and musculoskeletal disease (`r N$cm_msk$text`) are the most common other diseases of the patients, and half of the patients with a hospital claim have none of the five groups counted.** Diabetes is recorded for `r N$cm_dm$text` of the patients, asthma or chronic obstructive pulmonary disease for `r N$cm_copd$text`, and ischaemic heart disease for `r N$cm_ihd$text` (@fig-comorb). Among the `r N$cc_n$text` patients with a hospital claim, `r N$cc_0$text` have none of the five groups, `r N$cc_1$text` have one, `r N$cc_2$text` have two and `r N$cc_3$text` have three or more (@tbl-comorb-count). The shares in @fig-comorb use all `r N$n_pat$text` patients as the denominator, although another disease can be recorded only for the `r N$cc_n$text` patients with a hospital claim, so the shares are lower bounds (Appendix A.1).
+
+```{r}
+#| label: fig-comorb
+#| fig-cap: "**Hypertension and musculoskeletal disease are the most common other diseases of the patients.** Share of all patients with each disease in the diagnosis fields of the hospital claims. Unit: per cent of patients in the sample. Patients seen only in primary care have no information on other diseases, so the shares are lower bounds. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 5.2
+# Figure G.1: share of patients with each main comorbidity. Reads A$comorbid; adds sheet G1_comorbidity to the workbook.
+cm <- A$comorbid |> mutate(komorbid = fct_reorder(komorbid, n_pts))
+addXL("G1_comorbidity", A$comorbid)
+cm$komorbid <- dl(cm$komorbid)
+ggplot(cm, aes(pct, komorbid)) + geom_col(fill = NAVY, width = .66) +
+  geom_text(aes(label = paste0(pct, "%")), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_x_continuous(expand = expansion(mult = c(0, .16))) +
+  scale_y_discrete(labels = function(x) stringr::str_wrap(x, 34)) +
+  labs(x = "Per cent of patients", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-comorb-count
+#| tbl-cap: "Number of other disease groups of the patients with a hospital claim. Unit: patients in the sample"
+# Table G.2: number of comorbidity groups per patient. Reads A$comorbid_count; adds sheet G2_comorbid_count to the workbook.
+gtab(A$comorbid_count, "G2_comorbid_count", dec1 = "pct", labels = c(n_komorbid = "Number of disease groups", n_pts = "Patients (sample)", pct = "Per cent of patients"))
+```
+
+*Note.* The five groups are musculoskeletal disease, hypertension, diabetes, ischaemic heart disease and anaemia. The "3 or more" group also includes patients with an undecided group (Appendix A.1). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ7: What do the claims cost JKN? {#sec-rq7}
+
+### Spending by year {#sec-rq7-year}
+
+**The verified amount of hospital claims with an upper gastrointestinal code was IDR `r N$cost24$text` billion in 2024 and IDR `r N$cost_total_tn$text` trillion over the ten years.** The annual verified amount rose from IDR `r N$cost15$text` billion in 2015 to IDR `r N$cost18$text` billion in 2018, fell to IDR `r N$cost21$text` billion in 2021, then rose to the 2024 amount (@fig-cost). The mean claim amount fell from IDR `r N$mean15$text` million in 2015 to IDR `r N$mean21$text` million in 2021 and was IDR `r N$mean24$text` million in 2024, while the median amount rose only from IDR `r N$med15$text` million to IDR `r N$med24$text` million, so a minority of costly claims shifts the mean. The analysis assigns the full verified claim amount to upper gastrointestinal disease when any diagnosis field carries a code, so the total is a liberal upper bound (@sec-methods-cost).
+
+```{r}
+#| label: fig-cost
+#| fig-cap: "**The verified amount of the hospital claims rose from 2015 to 2024, with a fall in 2020 and 2021.** Weighted verified amount (FKL48) of the hospital claims of the patients, by year. Unit: IDR billion in current rupiah. The amount of a claim is attributed to the disease when any diagnosis field of the claim carries an upper gastrointestinal code, so the amount is an upper bound. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.5
+# Figure H.1: verified cost (FKL48) per year in billion rupiah, weighted. Reads A$cost_year; adds sheet H1_cost_year to the workbook.
+cy <- A$cost_year
+addXL("H1_cost_year", cy)
+ggplot(cy, aes(yr, total_bil_idr)) + geom_col(fill = NAVY, width = .66) +
+  geom_text(aes(label = fmt(total_bil_idr)), vjust = -0.5, size = 2.7, color = NAVY) +
+  yrx() + scale_y_continuous(expand = expansion(mult = c(0, .12))) +
+  labs(x = NULL, y = "IDR billion") + th()
+```
+
+### Spending by service and package {#sec-rq7-service}
+
+**Admissions for dyspepsia or gastritis carry `r N$cat_inp_dg$text` of the verified amount, outpatient care `r N$cat_out$text`, bleeding admissions `r N$cat_bleed$text` and ulcer admissions `r N$cat_ulcer$text`.** Mean claim amounts were IDR `r N$cm_bleed$text` million for a bleeding admission and IDR `r N$cm_ulcer$text` million for an ulcer admission, against IDR `r N$cm_dg$text` million for an admission for dyspepsia or gastritis and IDR `r N$cm_out$text` million for an outpatient claim (@tbl-cost-setting). Admissions for dyspepsia or gastritis carry the largest single share because each admission costs more than an outpatient claim and the sample holds `r N$n_adm_dg$text` such admissions; bleeding and ulcer admissions carry the highest amount per claim. Packages with the highest amount include the group of other minor chronic diseases and the groups of other digestive system diagnoses. Packages for diabetes, pneumonia and mechanical ventilation also appear, consistent with assigning the whole claim to upper gastrointestinal disease when the code is a secondary diagnosis (@tbl-cbg).
+
+```{r}
+#| label: tbl-cost-setting
+#| tbl-cap: "Verified amount of the hospital claims by service category. Unit: hospital claims in the sample; IDR billion, weighted; IDR, mean of the claims"
+# Table H.2a: cost by service category. Reads A$cost_setting; adds sheet H2_cost_setting to the workbook.
+gtab(A$cost_setting |> mutate(kategori = dl(kategori)), "H2_cost_setting", dec1 = "total_bil_idr", raw = A$cost_setting,
+     labels = c(kategori = "Service category", n_claims = "Claims (sample)", total_bil_idr = "Amount (IDR billion, weighted)", mean_cost = "Mean amount of a claim (IDR)"))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: "**A small share of the patients carries a large share of the spending.** Share of the weighted verified amount held by the costliest 1, 5, 10 and 20 per cent of the patients. Unit: per cent of the amount. Patients are ranked by the verified amount of their hospital claims. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.0
+# Figure H.3: share of spend taken by the costliest 1, 5, 10 and 20 per cent of patients. Reads A$pareto; adds sheet H3_pareto to the workbook.
+pa <- A$pareto
+addXL("H3_pareto", pa)
+ggplot(pa, aes(factor(top_pct), spend_share)) + geom_col(fill = AMBER, width = .6) +
+  geom_text(aes(label = paste0(spend_share, "%")), vjust = -0.5, size = 3.2, color = NAVY, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 100), expand = expansion(mult = c(0, .1))) +
+  labs(x = "Costliest per cent of the patients", y = "Per cent of the amount") + th()
+```
+
+```{r}
+#| label: tbl-pareto
+#| tbl-cap: "Concentration of the verified amount in the costliest patients. Unit: per cent of the weighted amount"
+# Table H.3: share of the weighted amount taken by the costliest 1, 5, 10 and 20 per cent of patients. Reads A$pareto; the sheet H3_pareto is already in the workbook (figure above).
+gtab(pa |> mutate(top_pct = paste0("Costliest ", top_pct, "%")), dec1 = "spend_share", labels = c(top_pct = "Patients, ranked by the verified amount", spend_share = "Share of the amount (%)"))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-cbg
+#| tbl-cap: "The twelve INA-CBG packages with the highest verified amount. Unit: hospital claims in the sample; IDR billion, weighted; IDR, mean of the claims"
+# Table H.4: costliest INA-CBG packages. Reads A$cbg_top; adds sheet H4_cbg_top to the workbook.
+cb <- A$cbg_top |> head(12) |> mutate(cbg = stringr::str_to_title(cbg))
+gtab(cb, "H4_cbg_top", dec1 = "total_bil_idr", labels = c(cbg = "INA-CBG package (text as recorded)", n_claims = "Claims (sample)", total_bil_idr = "Amount (IDR billion, weighted)", mean_cost = "Mean amount of a claim (IDR)"))
+```
+
+*Note.* The table shows the Indonesian package text as recorded. Packages with numeric labels contain claims with numeric codes as text. Packages are claim payment groups and need not name an upper gastrointestinal disease. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+## RQ8: Are the patients and the endoscopy spread equally across membership segments and provinces? {#sec-rq8}
+
+### The segments of the members and of the patients {#sec-rq8-repr}
+
+**The served proportion differs by segment: the formal-sector segment (PPU) holds `r N$ri_ppu_pat$text` of the patients against `r N$ri_ppu_gp$text` of the members, and the regional subsidised segment (PBI APBD) holds `r N$ri_apbd_pat$text` against `r N$ri_apbd_gp$text`.** The representation index is `r N$ri_ppu$text` for the formal-sector segment, `r N$ri_pbpu$text` for the informal self-paying segment, `r N$ri_apbn$text` for the central subsidised segment and `r N$ri_apbd$text` for the regional subsidised segment (@tbl-repr). Patients are over-represented in ward class II (`r N$ri_c2$text`) and under-represented in ward class III (`r N$ri_c3$text`). Among islands, the index is lowest for Maluku and Papua (`r N$ri_mal$text`) and Bali and Nusa Tenggara (`r N$ri_bali$text`).
+
+```{r}
+#| label: tbl-repr
+#| tbl-cap: "Representation index of the membership segments and the islands. Unit: per cent of the weighted patients and of the weighted members; index"
+# Table I.0: representation index, patients against the general JKN population. Reads A$repr_index; adds sheet I1_representation_index to the workbook.
+ri <- A$repr_index |> filter(char %in% c("Segmentasi (Membership)", "Membership Segment", "Pulau", "Island")) |>
+  select(char, level, Overall, GeneralPop, repr) |> arrange(char, desc(repr))
+gtab(ri |> mutate(char = dl(as.character(char)), level = dl(as.character(level))), "I1_representation_index", dec1 = c("Overall", "GeneralPop"), dec2 = "repr", group = "char", raw = ri,
+     labels = c(level = "Group", Overall = "Patients (%)", GeneralPop = "Members (%)", repr = "Representation index"))
+```
+
+*Note.* The index divides the group's share of patients by the group's share of members, with values above 1 indicating over-representation among patients. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Served rate by province and segment {#sec-rq8-rate}
+
+**The cumulative served rate ranges from `r N$sr_max$text` per 100,000 members in `r N$sr_max_name$text` to `r N$sr_min$text` in `r N$sr_min_name$text` among provinces with a rate, and the rate is highest on Sumatra and lowest in Maluku and Papua.** The rate is `r N$sri_sum$text` per 100,000 members on Sumatra, `r N$sri_java$text` on Java and `r N$sri_mal$text` in Maluku and Papua (@tbl-prov-rate, @fig-map). The cumulative served rate describes patients served, and claims cannot separate access and recording from a lower burden of disease.
+
+```{r}
+#| label: tbl-prov-rate
+#| tbl-cap: "The six provinces with the highest and the four with the lowest cumulative served rate. Unit: weighted patients and weighted members of the sample; patients per 100,000 members"
+# Table I.1a: served upper-GI rate per 100,000 by province (highest and lowest). Reads A$served_rate_prov; adds sheet I2_served_rate_prov to the workbook.
+srp <- A$served_rate_prov |> filter(prov_name != "Tidak diketahui", prov_name != "Unknown") |>
+  select(prov_name, island, ugi_wt, genpop_wt, rate_per100k) |> arrange(desc(rate_per100k))
+srx <- rbind(head(srp, 6), tail(srp, 4))
+gtab(srx |> mutate(island = dl(island)), "I2_served_rate_prov", raw = srx,
+     labels = c(prov_name = "Province", island = "Island", ugi_wt = "Patients (weighted)", genpop_wt = "Members (weighted)", rate_per100k = "Patients per 100,000 members"))
+```
+
+*Note.* The cumulative rate covers ten years and uses weighted sample members as the denominator. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-map
+#| fig-cap: "**The cumulative served rate varies widely across provinces and is lowest in the east.** Weighted patients per 100,000 weighted members of the sample, by province, cumulative over 2015 to 2024. Unit: patients per 100,000 members. The provinces of Papua are shown as one area. The rate describes care recorded in JKN. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; province boundaries used in the study."
+#| fig-width: 8
+#| fig-height: 5
+# Figure I.1b: province map of the served rate. Reads A$served_rate_prov and geo/id_prov.topo.json; writes outputs/I_served_rate_map_EN.svg and .png.
+srm <- A$served_rate_prov |> dplyr::filter(!grepl("diketahui|unknown", prov_name, ignore.case = TRUE))
+.m <- tryCatch({ source("R/arc_map.R")
+  arc_map(srm, region = "prov_name", value = "rate_per100k", level = "province",
+          out = file.path(OUT_DIR, "I_served_rate_map_EN"),
+          legend = "per 100k", palette = "burden", collapse_papua = TRUE) },
+  error = function(e) NULL)
+if (!is.null(.m)) {
+  print(arc_wrap_labels(.m$plot))
+} else {
+  ggplot(head(srm, 15), aes(rate_per100k, reorder(prov_name, rate_per100k))) + geom_col(fill = BLUE) +
+    labs(x = "Patients per 100,000 members", y = NULL) + th()
+}
+```
+
+### The segments and the endoscopy {#sec-rq8-ses}
+
+**The served rate is `r N$ses_ppu$text` per 1,000 members in the formal-sector segment and `r N$ses_apbd$text` in the regional subsidised segment, while the endoscopy rate is `r N$egd_pbpu$text` per 100,000 members in the informal self-paying segment and `r N$egd_apbn$text` in the central subsidised segment.** The weighted served rate of all non-subsidised segments is `r N$icl_s_agg$text` times the rate of the subsidised segments, while the weighted endoscopy rate of non-subsidised segments is `r N$icl_agg$text` times the subsidised-segment rate (`r N$egd_nonpbi$text` against `r N$egd_pbi$text` per 100,000 members). The informal self-paying segment's endoscopy rate is `r N$icl_pbpu$text` times the mean rate of the two subsidised segments (@fig-ses, @fig-ses-egd, @tbl-formal). The concentration index is `r N$ci_egd$text` for the endoscopy rate against `r N$ci_s$text` for the served rate, so the endoscopy rate is much more concentrated in higher-ranking segments than the served rate. The segment order is an assumption, and the index measures segments, not wealth.
+
+```{r}
+#| label: fig-ses
+#| fig-cap: "**The served rate differs by membership segment and is lowest in the regional subsidised segment.** Weighted patients per 1,000 weighted members of the segment, cumulative over 2015 to 2024. Unit: patients per 1,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.8
+# Figure I.1c: served upper-GI rate by membership segment. Reads A$ses_gradient; adds sheet I3_ses_gradient_ugi to the workbook.
+sg <- A$ses_gradient |> mutate(segmen = fct_reorder(segmen, rate_per1000))
+addXL("I3_ses_gradient_ugi", A$ses_gradient |> select(segmen, pbi, ugi_wt, genpop_wt, rate_per1000))
+sg$segmen <- dl(sg$segmen); sg$pbi <- dl(sg$pbi)
+ggplot(sg, aes(rate_per1000, segmen, fill = pbi)) + geom_col(width = .66) +
+  geom_text(aes(label = rate_per1000), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = setNames(c(AMBER, NAVY), c("Subsidised (PBI)", "Non-PBI")), name = NULL) +
+  scale_x_continuous(expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients per 1,000 members", y = NULL) + th()
+```
+
+```{r}
+#| label: fig-ses-egd
+#| fig-cap: "**The endoscopy rate is far lower in the two subsidised segments than in the other segments.** Weighted patients with a recorded endoscopy per 100,000 weighted members of the segment, cumulative over 2015 to 2024. Unit: patients per 100,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.8
+# Figure I.1d: served endoscopy rate by membership segment. Reads A$ses_gradient_egd; adds sheet I3_ses_gradient_egd to the workbook.
+sge <- A$ses_gradient_egd |> mutate(segmen = fct_reorder(segmen, rate_per100k))
+addXL("I3_ses_gradient_egd", A$ses_gradient_egd |> select(segmen, pbi, egd_wt, genpop_wt, rate_per100k))
+sge$segmen <- dl(sge$segmen); sge$pbi <- dl(sge$pbi)
+ggplot(sge, aes(rate_per100k, segmen, fill = pbi)) + geom_col(width = .66) +
+  geom_text(aes(label = rate_per100k), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = setNames(c(AMBER, NAVY), c("Subsidised (PBI)", "Non-PBI")), name = NULL) +
+  scale_x_continuous(expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients with an endoscopy per 100,000 members", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-formal
+#| tbl-cap: "Formal measures of inequality of the endoscopy rate across membership segments. Unit: ratio of rates; concentration index; patients per 100,000 members"
+# Table I.2: concentration index and inequality measures of the endoscopy rate, from R/08_equity.R. Reads ci and icl of R/08_equity.R and A$ses_gradient_egd; adds sheet I5_formal_equity to the workbook.
+eqdf <- data.frame(
+  metric = c("Concentration Index (Kakwani), upper-GI endoscopy", "Inverse care law: non-PBI / PBI ratio (aggregate)", "Inverse care law: PBPU / mean PBI ratio",
+             "PBI endoscopy rate (per 100k)", "Non-PBI endoscopy rate (per 100k)"),
+  value = c(ifelse(is.na(ci$CI), ci$flag, sprintf("%+.3f", ci$CI)), sprintf("%.2f x", icl$icl_aggregate), sprintf("%.2f x", icl$icl_pbpu), fmt(icl$r_pbi), fmt(icl$r_nonpbi)))
+disp <- data.frame(Measure = c("Concentration index of the endoscopy rate (Kakwani)", "Rate of the segments not subsidised divided by the rate of the subsidised segments",
+                               "Rate of the informal self-paying segment divided by the mean rate of the subsidised segments", "Endoscopy rate of the subsidised segments (per 100,000 members)",
+                               "Endoscopy rate of the segments not subsidised (per 100,000 members)"), Value = eqdf$value)
+gtab(disp, "I5_formal_equity", raw = eqdf)
+```
+
+*Note.* `r ARC_CI_CAVEAT` *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.

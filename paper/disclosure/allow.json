@@ -1,0 +1,33 @@
+{
+ "tree": [
+  [
+   "code/R/arc_equity.R",
+   "5 contact",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p06_results.qmd",
+   "two hospital visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p10b_history.qmd",
+   "1 was",
+   "revision history: 'shows two decimals (for example 1.48, where 1 was shown)', a rounded index value, not a count"
+  ]
+ ],
+ "render": [
+  [
+   "text",
+   "two hospital visits",
+   "years, and the median interval between",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "1 was",
+   "s two decimals (for example 1.48, where",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ]
+ ]
+}

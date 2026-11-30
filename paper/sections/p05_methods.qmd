@@ -1,0 +1,64 @@
+# Methods {#sec-methods}
+
+## Design and units of analysis {#sec-methods-design}
+
+The descriptive claims analysis estimates no exposure effects, and every group difference is an association. The analysis uses three units. Exhibit captions name the unit. A **patient** is one person counted once. Patient-level analyses cover the number served, profile, geography, other diseases, equity measures and spending concentration. A **claim or contact** is one service, and a patient may have more than one. Claim or contact analyses cover volume of care, setting, referral, endoscopy, package and cost. An **inpatient episode** is one hospital admission. Inpatient episode analyses cover length of stay, admissions for ambulatory care sensitive conditions, bleeding admissions and case fatality.
+
+## Weighting and rates {#sec-methods-weights}
+
+Every count is the sum of PSTV15 weights for patients or claims. The weights project the sample to JKN's national membership. The annual served rate counts weighted patients served per 100,000 national scheme members in the same year. The national social security council totals provide each year's membership. Rates by province, island and membership segment divide the weighted number of patients over ten years by weighted sample members. Each rate is the proportion of members ever served, expressed per 100,000 or per 1,000 members. A cumulative rate is not a single-year rate, and the two rate types are not compared. The **stable cohort** includes patients first seen in 2015 or 2016 and seen again from 2023. The stable cohort separates patient accrual in the first years from a real change.
+
+## Alarm features, endoscopy and chronicity {#sec-methods-endoscopy}
+
+An **alarm feature** is a recorded bleeding or ulcer code, a diagnosis of anaemia (D50 or D52), dysphagia (R13) or weight loss (R63.4) in any hospital claim of the patient, or age 55 years or older at the first contact. Alarm features are a proxy for the endoscopy indication allowed by the codes. The study does not audit any patient's indication. The analysis identifies recorded endoscopy from the hospital claim's INA-CBG package text because claims have no procedure code. Package text is available from 2017. A patient with a **recurrent pattern** has claims in two or more distinct calendar years. The recurrent pattern is a proxy for long-term acid suppression because claims do not record drugs. The interval is measured in days between consecutive hospital visits.
+
+## Admissions that primary care could prevent {#sec-methods-acsc}
+
+An admission for an ambulatory care sensitive condition is an inpatient episode with an admission diagnosis of K29, K30 or K21 in the first or second diagnosis field and no bleeding or ulcer code in any diagnosis field. The share divides episodes meeting the definition by all cohort inpatient episodes. The flag requires the third diagnosis field to exclude bleeding and ulcer codes. The field is empty in 2015 and 2016, so the flag is undecided in 2015 and 2016 and the share is reported from 2017 (@sec-rq4). The definition frames the analysis. The study does not judge whether any single admission could be avoided.
+
+## Equity measures {#sec-methods-equity}
+
+The **representation index** divides a group's share among patients by the group's share among sample members. A value above 1 means the group accounts for a larger share of patients than of members. The **inverse care law ratio** divides the weighted rate for all non-subsidised segments by the weighted rate for the two subsidised segments (PBI central and PBI regional) [@hart1971]. A second ratio divides the informal self-paying segment rate (PBPU) by the simple mean of the two subsidised segment rates. The **concentration index** uses the five membership segments in a fixed order, from the central subsidised segment to non-workers, in the Kakwani form without correction for a bounded outcome [@wagstaff1991]. The segment order is an assumption because claims contain no household wealth data. The index measures segments, not wealth.
+
+## Cost and concentration of spending {#sec-methods-cost}
+
+Cost is the amount verified by BPJS Kesehatan (field FKL48), weighted by PSTV15 and expressed in IDR billion in current rupiah, without inflation adjustment. The verified amount covers the whole hospital claim. The analysis attributes the whole amount to upper gastrointestinal disease when any diagnosis field carries an upper gastrointestinal code. Total cost is therefore a liberal upper bound of the cost of the disease, while the cost per claim, the mix of packages and the concentration remain informative. Cost covers only hospital claims because primary-care claims carry no amount. The concentration of spending ranks patients by the verified amount of each patient's claims and reports the share of spending held by the top 1, 5, 10 and 20 per cent of patients, each weighted.
+
+## Inference {#sec-methods-inference}
+
+The paper reports weighted point estimates and the underlying sample counts, but no confidence intervals. The one per cent sample includes `r N$n_pat$text` patients, enough for national estimates but few in the rarer groups (bleeding, ulcer disease, endoscopy). The tables give sample counts to show where estimates rely on few patients. Case fatality within a stratum is the count of deaths divided by the count of episodes in the sample.
+
+## Assumptions {#sec-methods-assumptions}
+
+@tbl-assumptions lists the assumptions behind the Results and what changes under each assumption.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis and what each assumption changes"
+# Table of the assumptions of the analysis. Reads nothing; writes nothing.
+tab(data.frame(
+  No = paste0("A", 1:9),
+  Assumption = c(
+    "The weights PSTV15 project the sample to the national membership",
+    "A claim with an upper gastrointestinal code in any diagnosis field identifies a patient with dyspepsia or upper gastrointestinal disease",
+    "A package text that names an upper gastrointestinal endoscopy marks an endoscopy, and the text exists from 2017",
+    "The alarm features are the recorded codes and the age of 55 years or older",
+    "An admission with a core diagnosis (K29, K30, K21) and no bleeding or ulcer code is an admission that primary care could prevent",
+    "The verified amount of a claim is attributed to the disease when any diagnosis field of the claim carries the code",
+    "The other diseases are read from the hospital claims of the patients",
+    "The five membership segments have a fixed order",
+    "The members of each year are the totals of the national social security council, and the members of the cumulative rates are the weighted sample"),
+  `What the assumption changes` = c(
+    "The weighted members exceed the council total, so rates that divide by the weighted file are lower than rates that divide by the council total",
+    "People who are not diagnosed, not coded or not enrolled are absent, so the number served is a lower bound of the number of people with symptoms",
+    "An endoscopy paid inside another package is not identified, so the share of patients with a recorded endoscopy is a lower bound",
+    "A patient with no recorded code and no age of 55 years or more counts as a patient without an alarm feature, so the share of patients with an alarm feature is a lower bound",
+    "The flag is undecided in 2015 and 2016, and the share is read from 2017 (Appendix A.1)",
+    "The amount of a claim for a larger episode is counted as spending on the disease, so the total is an upper bound",
+    "Patients seen only in primary care have no information on other diseases, and the shares are lower bounds (Appendix A.1)",
+    "The concentration index is a measure of the segments and not of wealth",
+    "The annual rate and the cumulative rate use different denominators and are not compared"),
+  check.names = FALSE))
+```
+
+*Note.* Appendix A.1 uses computed figures to examine assumptions A5 and A7. *Source:* this study.

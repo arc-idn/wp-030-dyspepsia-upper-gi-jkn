@@ -1,0 +1,113 @@
+---
+title: "Dyspepsia and Upper Gastrointestinal Disease in JKN, 2015-2024"
+subtitle: "Patients served by national health insurance (JKN): primary and hospital care, admissions primary care could prevent, endoscopy, bleeding, cost and equity"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+pagetitle: "Dyspepsia and upper gastrointestinal disease in JKN, 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Dyspepsia and upper gastrointestinal disease in the Indonesian National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-T-01.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/report_dyspepsia_upper_gi.qmd, and press Render (or run quarto render report_dyspepsia_upper_gi.qmd in the analysis folder).
+     Output: analysis/report_dyspepsia_upper_gi.html. The numbers behind every exhibit go to analysis/outputs/tables/ (one csv for each), one workbook of
+     them to analysis/outputs/dyspepsia_upper_gi_tables_EN.xlsx, and the register of every number in the text to analysis/outputs/_numbers.csv.
+     The render cleans the rows in data/ and computes every table itself, once as published and once with two options switched for the sizing of
+     Appendix A.1: no database and no password. It takes about four minutes.
+
+FLOW
+  data/*.rds                 raw rows of the BPJS Kesehatan sample (made once by R/00_extract.R, which needs read access to the database)
+  R/01_clean.R               every decision (section 1), cleaning of the claims, the visits and the patients
+  R/02_tables.R              every table of the claims, in one list A
+  R/04_setup.R               packages, options, ARC style (R/arc_style.R)
+  R/05_load.R                runs R/01 and R/02 as published and with two options switched
+  R/06_house.R               chart colours, labels, chart without title, number formats, table helper, helper of the companion tables
+  R/07_text_helpers.R        number register of the text, table helper, run information
+  R/08_equity.R              equity measures of the endoscopy rate and the served rate, arithmetic checks
+  R/arc_equity.R, R/arc_map.R  the equity method and the province map
+  R/09_framework.R           the conceptual diagram
+  R/10_checks.R              checks of the data and sizing of the choices of the analysis (Appendix A.1)
+  R/11_numbers.R             every number quoted in the text, registered once
+  R/12_workbook.R            companion workbook and csv files
+  sections/*.qmd             the chapters of the paper; references.bib and R/apa.csl the sources and their style
+  outputs/                   everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the document),
+# then runs the steps of the paper in order. Reads data/ and R/; writes outputs/.
+stopifnot(file.exists("report_dyspepsia_upper_gi.qmd"))
+source(file.path("R", "04_setup.R"))             # step 4: packages, options, ARC style
+source(file.path("R", "05_load.R"))              # step 5: cleaning and tables as published and with two options switched
+source(file.path("R", "06_house.R"))             # step 6: chart colours, English labels, chart without title, number formats, table helper
+source(file.path("R", "07_text_helpers.R"))      # step 7: number register, table helper, run information
+source(file.path("R", "08_equity.R"))            # step 8: equity measures and arithmetic checks
+source(file.path("R", "09_framework.R"))         # step 9: the conceptual diagram
+source(file.path("R", "10_checks.R"))            # step 10: checks of the data and sizing of the choices of the analysis
+source(file.path("R", "11_numbers.R"))           # step 11: every number quoted in the text, registered once
+source(file.path("R", "12_workbook.R"))          # step 12: companion workbook
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 6, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Dyspepsia comprises upper abdominal symptoms with no structural cause in most patients, while peptic ulcer disease and bleeding from the stomach or duodenum are less common and more dangerous [@ford2020; @lanas2017; @stanley2019]. The national health insurance scheme, *Jaminan Kesehatan Nasional* (JKN), pays for primary care and hospital services [@agustina2019]. Little is known from JKN claims about how many patients with dyspepsia and other upper gastrointestinal disease the scheme serves, who the patients are, where the patients receive care, how many admissions primary care could prevent, how often endoscopy is recorded, how severe the bleeding is, what the care costs and whether access is equal. The analysis described the patients served by JKN from 2015 to 2024 and addressed eight questions on patient numbers and characteristics, care, admissions primary care could prevent, endoscopy, disease severity, cost and equity.
+
+**Methods.** The analysis used the regular sample of the BPJS Kesehatan Sample Data, weighted to national projections. The sample included `r N$n_pat$text` patients with a claim coded K21, K25 to K31 or K92 (`r N$n_hosp_pts$text` with a hospital claim, `r N$n_fktp_pts$text` with a primary-care claim and `r N$n_both_pts$text` with both). The analysis described patients served per 100,000 members and compared patient diagnoses, age, sex, segment and province with all members. The analysis also described primary and hospital care, referral, admissions for ambulatory care sensitive conditions, recorded endoscopy in relation to alarm features, ulcer complications and bleeding, deaths, other diseases, the amount verified by BPJS Kesehatan and spending concentration. The analysis assessed equity across membership segments with a representation index, inverse care law ratios and a concentration index. The descriptive analysis examines the results against six hypotheses in the framework.
+
+**Findings.** JKN served `r N$y24$text` weighted patients in 2024, or `r N$rate24$text` per 100,000 members, compared with `r N$y15$text` patients and `r N$rate15$text` in 2015. Patient numbers fell in 2020 and 2021. Functional dyspepsia and gastritis accounted for `r N$g_k3029$text` of patients by diagnostic group, women made up `r N$t1_fem$text` of patients, and of weighted patients, `r N$cov_fktp$text` were seen only in primary care. Admissions for dyspepsia, gastritis or reflux without bleeding or ulcer accounted for `r N$acsc_pct$text` of inpatient episodes. Claims recorded an upper gastrointestinal endoscopy for `r N$egd_pct$text` of patients. Case fatality was `r N$ugib_cfr$text` for bleeding admissions, compared with `r N$cfr_all$text` for all admissions. The verified amount of hospital claims totalled IDR `r N$cost24$text` billion in 2024 and IDR `r N$cost_total_tn$text` trillion over ten years. The costliest 10% of patients accounted for `r N$par10$text` of the amount. The endoscopy rate in segments without subsidies was `r N$icl_agg$text` times the rate in subsidised segments.
+
+**Interpretation.** **JKN claims record a large and growing number of patients with dyspepsia and gastritis, most seen in primary care, and a small group with bleeding and ulcer disease. Admissions for patients with bleeding and ulcer disease are costly and end in death more often than other admissions, while endoscopy is rare and concentrated in segments that are not subsidised.** Patient numbers are a lower bound because claims do not capture people who do not seek care or are not enrolled. The share of admissions for ambulatory care sensitive conditions frames the analysis without establishing whether primary care could prevent any individual admission. Dyspepsia care could be tracked by recording endoscopy, *Helicobacter pylori* tests and dispensed drugs, and by monitoring endoscopy rates by membership segment and case fatality of bleeding admissions by age.
+
+**Keywords:** dyspepsia; peptic ulcer disease; upper gastrointestinal bleeding; endoscopy; national health insurance; claims data; health care costs; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06_results.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+{{< include sections/p10b_history.qmd >}}
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook
+# (outputs/dyspepsia_upper_gi_tables_EN.xlsx and one csv for each sheet in outputs/tables/).
+write_numbers()
+write_workbook()
+```

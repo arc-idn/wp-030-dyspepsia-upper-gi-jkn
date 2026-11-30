@@ -1,0 +1,129 @@
+# Appendix {.unnumbered}
+
+## A.1 Data checks and choices of the analysis {.unnumbered #sec-app-checks}
+
+The appendix quantifies five analytical choices and lists the arithmetic checks for the tables. The alternative results show the effect of each choice.
+
+### The preventability flag in 2015 and 2016 {.unnumbered #sec-app-acsc}
+
+**The flag for an admission for an ambulatory care sensitive condition is undecided in 2015 and 2016, and the published share counts zero flagged admissions in both years.** If claims with an undecidable flag count as having no bleeding or ulcer code, `r N$acsc_alt_1516$text` of inpatient episodes in 2015 and 2016 would meet the definition. The ten-year share would be `r N$acsc_alt_all$text`, against the published `r N$acsc_pct$text` (@tbl-check-acsc). The tables keep the published treatment because the claims cannot decide the flag, and the published treatment asserts no flag.
+
+```{r}
+#| label: tbl-check-acsc
+#| tbl-cap: "Admissions for ambulatory care sensitive conditions as published and when an undecidable flag counts as no. Unit: inpatient episodes in the sample"
+# Table: ACSC flag as published and with an undecidable flag counted as no, by year. Reads the checks of R/10_checks.R; writes outputs/tables/check_acsc.csv.
+tab(CK$acsc, format.args = list(big.mark = ","), digits = 1)
+```
+
+*Note.* The third diagnosis field (FKL17A) is empty in every claim in 2015 and 2016. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The order of the diagnosis fields {.unnumbered #sec-app-order}
+
+**The analysis reads claim codes in the order FKL15A, FKL17A, FKL16, FKL18, then secondary diagnoses.** The standard order in JKN analyses (FKL15A, FKL16, FKL17A, FKL18) gives a different code for `r N$order_claims$text` claims, and `r N$order_moved$text` patients change group. @tbl-check-order shows the diagnostic groups under both orders. The tables retain the published order.
+
+```{r}
+#| label: tbl-check-order
+#| tbl-cap: "Patients by diagnostic group in the published order of the diagnosis fields and in the standard order. Unit: patients in the sample; per cent of the weighted patients"
+# Table: diagnostic groups under the two orders of the diagnosis fields. Reads the checks of R/10_checks.R; writes outputs/tables/check_order.csv.
+tab(CK$order, format.args = list(big.mark = ","), digits = 1)
+```
+
+*Note.* The second order uses the canonical order of diagnosis fields. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### The other diseases and their denominator {.unnumbered #sec-app-comorb}
+
+**The shares for other diseases use all `r N$n_pat$text` patients as the denominator, although another disease can be identified only in the `r N$cc_n$text` patients with a hospital claim.** Among patients with a hospital claim, the shares are `r N$cm_ht_h$text` for hypertension, `r N$cm_msk_h$text` for musculoskeletal disease and `r N$cm_dm_h$text` for diabetes. The shares in @fig-comorb are `r N$cm_ht$text`, `r N$cm_msk$text` and `r N$cm_dm$text` (@tbl-check-comorb). The count of disease groups per patient assigns `r N$cc_undec$text` patients with an undecidable group to the group of three or more. The group accounts for `r N$cc_3$text` of patients with a hospital claim, or `r N$cc_3_dec$text` after excluding patients with an undecidable group.
+
+```{r}
+#| label: tbl-check-comorb
+#| tbl-cap: "Share of the patients with each disease on two denominators. Unit: patients in the sample; per cent"
+# Table: other diseases on all patients and on the patients with a hospital claim. Reads the checks of R/10_checks.R; writes outputs/tables/check_comorb.csv.
+tab(CK$comorb, format.args = list(big.mark = ","), digits = 1)
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The inverse care law ratio on the rounded rate {.unnumbered #sec-app-icl}
+
+**The inverse care law ratios use the endoscopy rate rounded to one decimal. The unrounded rate gives the same or nearly the same ratios to two decimals.** Aggregate ratios are `r N$icl_agg$text` using the rounded rate and `r N$icl_agg_u$text` using the unrounded rate. Informal self-paying ratios are `r N$icl_pbpu$text` and `r N$icl_pbpu_u$text`, respectively. The tables retain the rounded rate.
+
+### The attribution of the verified amount {.unnumbered #sec-app-cost}
+
+**The analysis attributes a claim's verified amount to upper gastrointestinal disease when any diagnosis field carries a code.** Of the amount, `r N$cost_first2$text` comes from claims with a code in the first or second diagnosis field. The remaining `r N$cost_other$text` comes from claims with a code in the third or fourth diagnosis field or among secondary diagnoses. The disease may be a secondary reason for the claim (@tbl-check-cost). The total of IDR `r N$cost_total_tn$text` trillion is therefore an upper bound. Claims with a code in the first or second field account for IDR `r N$cost_first2_tn$text` trillion.
+
+```{r}
+#| label: tbl-check-cost
+#| tbl-cap: "Verified amount by the diagnosis field that carries the upper gastrointestinal code. Unit: hospital claims in the sample; IDR billion, weighted"
+# Table: verified amount by the field of the code. Reads the checks of R/10_checks.R; writes outputs/tables/check_cost.csv.
+tab(CK$cost, format.args = list(big.mark = ","), digits = 1)
+```
+
+*Note.* The first and second diagnosis fields are FKL15A and FKL16. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Arithmetic checks of the tables {.unnumbered #sec-app-qa}
+
+**The three arithmetic checks of the tables agree.** @tbl-qa lists the checks.
+
+```{r}
+#| label: tbl-qa
+#| tbl-cap: "Arithmetic checks of the tables of the analysis"
+# Table: the three arithmetic checks (strata sum, weighted at least raw, Table 1 columns sum to about 100). Reads the table qa of R/08_equity.R; writes outputs/tables/check_qa.csv.
+tab(qa |> dplyr::transmute(Check = check, Observed = observed, Expected = expected, Status = status), format.args = list(big.mark = ","))
+```
+
+*Note.* *Source:* this study.
+
+## A.2 Corrections of this edition {.unnumbered #sec-app-corrections}
+
+All numbers in the earlier edition's tables are unchanged, while `r N$n_corr$text` statements and labels have been corrected. @tbl-corrections lists each item as it appeared in the earlier edition and as it appears in this edition. The five analysis choices retained from the earlier edition's tables are sized in Appendix A.1.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements and labels that changed in this edition against the earlier edition"
+# Table of the corrections, earlier edition to this edition. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Item = c("Accrual and the stable cohort", "The dip of 2020 and 2021", "Burden across the segments", "Endoscopy as under-use and over-use", "Most of the burden manageable in primary care",
+           "Admissions that primary care could prevent", "Recurrent pattern", "Anti-inflammatory drugs and ulcer", "Cost and mortality of bleeding", "Community prevalence of dyspepsia",
+           "Residence and facility", "Labels of the exhibits"),
+  `Earlier edition` = c("A similar shape in the stable cohort shows that the trend is not an accrual artefact",
+                        "The dip of 2020 and 2021 is a COVID dip",
+                        "The served burden is fairly even across the segments",
+                        "A stark diagnostic under-use signal, severe under-use in the cases that need endoscopy, and a potential over-use in young patients without alarm features",
+                        "Most of the burden is functional and should be manageable in primary care",
+                        "Room to prevent unnecessary hospitalisation by H. pylori test-and-treat, rational use of proton pump inhibitors and education",
+                        "The pattern is consistent with long-term acid-suppression dependence and shows the need for a structured pathway",
+                        "Gastroprotection in chronic NSAID users is an upstream intervention to reduce ulcers and bleeding",
+                        "A small share of the cases (bleeding, ulcer) absorbs the largest mortality and inpatient cost",
+                        "Symptoms affect roughly a quarter of adults and Rome IV functional dyspepsia 7 to 8 per cent",
+                        "Provinces of the lowest district match shown by code",
+                        "Some labels were column names of the data, Indonesian terms or abbreviations"),
+  `This edition` = c("The stable cohort shows the same fall in 2020 and 2021 and cannot test accrual, because the cohort is chosen on contact at both ends",
+                     "The dip falls in the years of the pandemic, and the claims do not show the cause",
+                     paste0("The served rate is ", N$ses_gap$text, " times higher in the highest than in the lowest segment (", N$ses_ppu$text, " and ", N$ses_apbd$text, " per 1,000 members)"),
+                     paste0("Endoscopy is recorded for ", N$egd_pct$text, " of the patients, a lower bound; ", N$egd_alarm_pct$text, " of the patients with an alarm feature against ", N$egd_noalarm_pct$text, " of the others; ", N$egd_young$text, " of the endoscopies are for patients without an alarm feature; the claims cannot show the indication"),
+                     paste0("Functional dyspepsia and gastritis are ", N$g_k3029$text, " of the patients, and ", N$cov_fktp$text, " of the patients were seen only in primary care; the claims do not show whether the care was adequate"),
+                     "The admissions are a framing of this analysis, the claims cannot show that any admission was avoidable, and the interventions are not tested here",
+                     "The pattern is a proxy of the care, because the claims record no drug",
+                     "A musculoskeletal diagnosis is a proxy of exposure, and no recommendation is drawn from the claims",
+                     paste0("The admissions for dyspepsia or gastritis carry ", N$cat_inp_dg$text, " of the amount and the bleeding admissions ", N$cat_bleed$text, "; the bleeding episodes are ", N$ugib_death_share$text, " of the deaths in hospital"),
+                     paste0("Sourced figures: ", N$ford_prev$text, " of adults with uninvestigated dyspepsia [@ford2015], and functional dyspepsia in up to ", N$ford_fd_gen$text, " of otherwise healthy people [@ford2020]"),
+                     "Shown by province name, with the two codes that are not in the province lookup marked",
+                     "English labels in the wording of the paper"),
+  check.names = FALSE))
+```
+
+*Note.* The corrections affect statements and labels; no number in the tables has changed. The table of research questions, the framework, the hypotheses and the tables of this appendix are new. *Source:* this study.
+
+## A.3 Where the exhibits of the earlier edition went {.unnumbered #sec-app-exhibits}
+
+@tbl-exhibit-map lists every exhibit and box of the earlier edition and the place of the exhibit in this edition. All `r N$n_exh$text` exhibits and boxes are kept, and the figures are drawn without a title inside the chart because the caption carries the title, the unit, the limit and the source.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of the earlier edition and their place in this edition"
+# Table of the exhibit map: every exhibit of the earlier edition and its new place. Reads data/exhibit_map.csv; writes nothing.
+em <- utils::read.csv("data/exhibit_map.csv", stringsAsFactors = FALSE, check.names = FALSE)
+tab(em)
+```
+
+*Note.* The cross-references in the last column are the numbers of this edition. *Source:* this study.

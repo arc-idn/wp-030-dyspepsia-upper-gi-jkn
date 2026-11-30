@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1: How many patients does JKN serve, and has the number changed?** JKN served `r N$y24$text` weighted patients in 2024 (`r N$rate24$text` per 100,000 members), against `r N$y15$text` patients in 2015 (`r N$rate15$text` per 100,000 members). The number of patients rose by `r N$pat_rise$text` and scheme membership rose by `r N$mem_rise$text`, with a fall in 2020 and 2021. The cohort comprises `r N$n_pat$text` patients in the sample.
+
+**RQ2: Who are the patients, where do the patients live and where are the patients registered?** Functional dyspepsia and gastritis are the diagnostic groups of `r N$g_k3029$text` of patients. Women account for `r N$t1_fem$text` of patients against `r N$t1_fem_gp$text` of members, and `r N$t1_adult$text` of patients are aged 15 to 59 years. Java accounts for `r N$isl_java$text` of patients. Of the membership records, `r N$mf_prov$text` show registration in the province of residence and `r N$mf_kab$text` in the district of residence.
+
+**RQ3: Where is the care delivered?** Of weighted patients, `r N$cov_fktp$text` were seen only in primary care, and outpatient visits accounted for `r N$set_out$text` of weighted hospital claims. The median stay for an admission for functional dyspepsia was `r N$los_med_k30$text` days. Private facilities filed `r N$own_priv$text` of hospital claims, and `r N$ref24$text` of hospital claims in 2024 recorded a referral from primary care.
+
+**RQ4: What share of the hospital admissions could primary care prevent, and how many patients return?** Admissions for dyspepsia, gastritis or reflux without bleeding or ulcer accounted for `r N$acsc_pct$text` of inpatient episodes over the ten years and `r N$acsc_min$text` to `r N$acsc_max$text` in each year from 2017. Of the patients, `r N$chronic_pct$text` had claims in two or more distinct years.
+
+**RQ5: How often is endoscopy recorded, and does the recorded use follow the alarm features?** Claims record an endoscopy for `r N$egd_pct$text` of all patients, `r N$egd_alarm_pct$text` of patients with an alarm feature and `r N$egd_noalarm_pct$text` of other patients. Among patients with a recorded endoscopy, `r N$egd_young$text` were younger than 55 years with no alarm feature.
+
+**RQ6: How serious is the disease in the claims?** Of patients with a peptic ulcer code, `r N$perf_pct$text` had a perforation code and `r N$haem_pct$text` had a haemorrhage code. The case fatality of bleeding admissions is `r N$ugib_cfr$text` and rises with age. Claims record a musculoskeletal diagnosis for `r N$nsaid_pct$text` of ulcer patients. Hypertension is recorded for `r N$cm_ht$text` of the patients.
+
+**RQ7: What do the claims cost JKN?** The verified amount of hospital claims was IDR `r N$cost24$text` billion in 2024 and IDR `r N$cost_total_tn$text` trillion over the ten years. Admissions accounted for `r N$inp_share$text` of the amount, and the costliest tenth of patients accounted for `r N$par10$text`.
+
+**RQ8: Are the patients and the endoscopy spread equally across membership segments and provinces?** No. The served rate is `r N$ses_gap$text` times higher in the segment with the highest rate than in the segment with the lowest rate. The endoscopy rate in segments without subsidies is `r N$icl_agg$text` times the rate in subsidised segments. The cumulative served rate across provinces ranges from `r N$sr_min$text` to `r N$sr_max$text` per 100,000 members.

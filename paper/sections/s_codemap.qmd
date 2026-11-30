@@ -1,0 +1,59 @@
+## A.4 Code map {.unnumbered #sec-app-codemap}
+
+`r run_info()`
+
+@tbl-code-map lists every file of the analysis folder, what the file does, what the file reads and what the file writes. The render needs no database and no password. The extraction of the rows (R/00_extract.R) was run once, because the extraction needs read access to the database of the sample; the cleaning and every table run from the extracted rows in data/.
+
+```{r}
+#| label: tbl-code-map
+#| tbl-cap: "Code map of the analysis folder"
+# Every file of the paper, what it does, what it reads and what it writes. Reads nothing; writes nothing.
+tab(data.frame(
+  File = c("report_dyspepsia_upper_gi.qmd, sections/p01 to p11", "R/00_extract.R", "R/01_clean.R", "R/02_tables.R", "R/04_setup.R", "R/05_load.R", "R/06_house.R", "R/07_text_helpers.R",
+           "R/08_equity.R", "R/arc_equity.R", "R/arc_map.R", "R/09_framework.R", "R/10_checks.R", "R/11_numbers.R", "R/12_workbook.R", "R/13_check_edition3.R", "R/arc_style.R",
+           "R/arc_report_quarto.css, R/_arc/arc-report.scss, R/mobile_toc.html, R/apa.csl", "_quarto.yml, R/inline_css.R", "references.bib", "data/exhibit_map.csv",
+           "data/frozen/edition3/dyspepsia_upper_gi_tables_EN.xlsx", "dyspepsia_upper_gi_jkn_aggregates.rds"),
+  `What it does` = c(
+    "The paper: runs the steps below in order, draws the exhibits and writes the text",
+    "Copies the raw rows of the BPJS Kesehatan sample out of the database (read only) into data/",
+    "Cleaning: the case definition, the hospital and primary-care contacts, the visits and the patients; the decisions are at the top of the file",
+    "Computes every table of the analysis into the list A",
+    "Checks the packages, sets the options and the ARC style",
+    "Runs R/01 and R/02 on the published decisions, and once more with two options switched for the sizing of Appendix A.1",
+    "Chart colours, English labels, chart without a title, number formats, the table helper and the helper that keeps the numbers behind every exhibit",
+    "Number register, table helper and run information",
+    "Equity measures of the endoscopy rate and of the served rate, and the arithmetic checks",
+    "The equity method locked by ARC",
+    "The province map",
+    "The conceptual diagram",
+    "Checks of the data and sizing of the choices of the analysis",
+    "Registers every number quoted in the text, with the external figures and their sources",
+    "Companion workbook and csv files of the numbers behind the exhibits",
+    "Optional check, not run by the render: compares the workbook with the workbook of the edition of 15 October 2026",
+    "The chart and table style",
+    "Page style, contents panel, phone layout and reference style",
+    "Quarto project: options of the page and the step that inlines the theme stylesheets after rendering",
+    "The sources cited in the text, each checked against PubMed or Crossref",
+    "Where each exhibit of the earlier edition is now",
+    "The workbook of the edition of 15 October 2026, kept for the comparison of the numbers",
+    "The aggregate tables of the earlier engine; kept at the root because the slide deck reads the file there; the paper does not read it"),
+  Reads = c("The files below", "The BPJS Kesehatan sample in the database; the password comes from the environment variable PGPASSWORD", "data/*.rds", "Objects of R/01",
+            "Nothing", "R/01 and R/02", "R/arc_style.R", "Nothing", "Lists A and pt and R/arc_equity.R", "Nothing", "geo/id_prov.topo.json", "Nothing", "data/*.rds and the objects of R/05",
+            "Lists A and CK and the objects of R/08", "The list XL of the exhibits", "outputs/dyspepsia_upper_gi_tables_EN.xlsx and data/frozen/edition3/", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing"),
+  Writes = c("report_dyspepsia_upper_gi.html", "data/*.rds and data/EXTRACT_LOG.md", "Nothing", "outputs/BUNDLE_CONTENTS.md", "Empty folders under outputs/", "Nothing", "Nothing", "outputs/\\_numbers.csv at the end of the render", "Nothing", "Nothing",
+             "outputs/I\\_served\\_rate\\_map\\_EN.svg and .png", "Nothing", "outputs/tables/check\\_*.csv", "outputs/\\_numbers.csv", "outputs/dyspepsia\\_upper\\_gi\\_tables\\_EN.xlsx and outputs/tables/*.csv", "Nothing", "Nothing", "Nothing", "The inlined html", "Nothing", "Nothing", "Nothing", "Nothing"),
+  check.names = FALSE))
+```
+
+*Note.* All paths are relative to the analysis folder. No step of the render writes to the data archive or to a database. The workbook is read by the slide deck of the analysis folder. *Source:* this study.
+
+```{r}
+#| label: code-listing
+#| results: asis
+# Print every script of the pipeline as a folded code block, so that readers see the code that made the numbers. Reads the scripts of R/; writes nothing.
+cat("\n**The scripts that make the numbers follow, folded, in the order in which the scripts run.**\n\n")
+for (f in c("R/00_extract.R", "R/01_clean.R", "R/02_tables.R", "R/04_setup.R", "R/05_load.R", "R/06_house.R", "R/07_text_helpers.R", "R/08_equity.R", "R/arc_equity.R",
+            "R/arc_map.R", "R/09_framework.R", "R/10_checks.R", "R/11_numbers.R", "R/12_workbook.R", "R/13_check_edition3.R")) {
+  cat("<details><summary>", f, "</summary>\n\n```r\n", paste(readLines(f), collapse = "\n"), "\n```\n\n</details>\n\n", sep = "")
+}
+```
